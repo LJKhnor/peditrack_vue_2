@@ -38,9 +38,7 @@
       <template v-if="tab.value === 'comptes'">
         <div v-if="!loading && !error" class="accounts-toolbar">
           <button type="button" class="btn" @click="openCreate">Créer un compte</button>
-          <p v-if="createdName" class="created-notice" role="status">
-            Compte « {{ createdName }} » créé.
-          </p>
+          <p v-if="notice" class="created-notice" role="status">{{ notice }}</p>
         </div>
         <p v-if="loading" class="admin-status">Chargement des comptes…</p>
         <p v-else-if="error" class="admin-status admin-error" role="alert">{{ error }}</p>
@@ -101,6 +99,10 @@
                       {{ user.active ? 'Suspendre' : 'Réactiver' }}
                     </button>
                   </template>
+                  <!-- export sur demande du client, quel que soit le statut du compte -->
+                  <button type="button" class="row-btn" @click="exportTarget = user">
+                    Exporter
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -114,6 +116,13 @@
     </div>
 
     <CreateAccountModal v-if="creating" @close="creating = false" @created="onCreated" />
+
+    <ExportAccountModal
+      v-if="exportTarget"
+      :account="exportTarget"
+      @close="exportTarget = null"
+      @exported="onExported(exportTarget, $event)"
+    />
 
     <BaseModal
       v-if="toggleTarget"
@@ -223,6 +232,7 @@ import { errorStatus } from '@/services/apiError'
 import BaseModal from '@/components/patients/BaseModal.vue'
 import RegistrationKeysPanel from '@/components/admin/RegistrationKeysPanel.vue'
 import CreateAccountModal from '@/components/admin/CreateAccountModal.vue'
+import ExportAccountModal from '@/components/admin/ExportAccountModal.vue'
 
 type TabValue = 'comptes' | 'cles' | 'annonces'
 
@@ -274,19 +284,30 @@ function roleLabel(role: string) {
   return role === 'ADMIN' ? 'Administrateur' : 'Praticien'
 }
 
+// Message après une création ou un export, au-dessus du tableau
+const notice = ref('')
+
 // Création d'un compte sans clé d'inscription
 const creating = ref(false)
-const createdName = ref('')
 
 function openCreate() {
-  createdName.value = ''
+  notice.value = ''
   creating.value = true
 }
 
 function onCreated(account: AdminUser) {
   users.value = [...users.value, account]
-  createdName.value = account.name
+  notice.value = `Compte « ${account.name} » créé.`
   creating.value = false
+}
+
+// Export des données d'un compte (fichier JSON téléchargé), après confirmation
+const exportTarget = ref<AdminUser | null>(null)
+
+function onExported(account: AdminUser, patientCount: number) {
+  const patients = patientCount === 1 ? '1 patient' : `${patientCount} patients`
+  notice.value = `Données de « ${account.name} » exportées (${patients}).`
+  exportTarget.value = null
 }
 
 // Suspension / réactivation, après confirmation

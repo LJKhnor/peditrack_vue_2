@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import AdminView from '../AdminView.vue'
 import {
   createAccount,
+  exportAccountData,
   getKeys,
   getUsers,
   setSubscription,
@@ -16,12 +17,18 @@ vi.mock('@/services/AdminService', () => ({
   setUserActive: vi.fn(),
   setSubscription: vi.fn(),
   createAccount: vi.fn(),
+  exportAccountData: vi.fn(),
   // onglet Clés (RegistrationKeysPanel, testé à part)
   getKeys: vi.fn(),
   generateKeys: vi.fn(),
   revokeKey: vi.fn()
 }))
 vi.mock('@/services/AuthService', () => ({ default: { getCurrentUserId: () => 1 } }))
+// jsdom ne sait pas télécharger un fichier
+vi.mock('@/utils/accountExport', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/accountExport')>()),
+  downloadJson: vi.fn()
+}))
 
 const account = (overrides: Partial<AdminUser>): AdminUser => ({
   id: 0,
@@ -83,6 +90,7 @@ describe('AdminView', () => {
     vi.mocked(setUserActive).mockReset()
     vi.mocked(setSubscription).mockReset()
     vi.mocked(createAccount).mockReset()
+    vi.mocked(exportAccountData).mockReset()
     vi.mocked(getKeys).mockReset().mockResolvedValue([])
     document.body.innerHTML = ''
     // seule la date est figée : les promesses et les timers restent réels
@@ -250,6 +258,58 @@ describe('AdminView', () => {
     })
   })
 
+  describe('export', () => {
+    const exportButton = (wrapper: Awaited<ReturnType<typeof mountAt>>['wrapper'], id: number) =>
+      wrapper
+        .find(`tr[data-user-id="${id}"]`)
+        .findAll('button')
+        .find((b) => b.text() === 'Exporter')!
+    const dialog = () => document.body.querySelector('[role="dialog"]')
+    const dialogButton = (label: string) =>
+      [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+        (button) => button.textContent?.trim() === label
+      )
+
+    it('exports a suspended account after confirmation and says how many patients', async () => {
+      vi.mocked(getUsers).mockResolvedValue(USERS)
+      vi.mocked(exportAccountData).mockResolvedValue({
+        exportedAt: '2026-12-04T10:00:00Z',
+        accountId: 2,
+        accountName: 'demo2',
+        accountEmail: 'demo2@exemple.be',
+        patientCount: 50,
+        patients: []
+      })
+      const { wrapper } = await mountAt('/admin')
+
+      await exportButton(wrapper, 2).trigger('click')
+      expect(dialog()?.getAttribute('aria-label')).toBe('Exporter les données de demo2')
+      expect(exportAccountData).not.toHaveBeenCalled()
+
+      dialogButton('Télécharger')!.click()
+      await flushPromises()
+
+      expect(exportAccountData).toHaveBeenCalledWith(2)
+      expect(dialog()).toBeNull()
+      expect(wrapper.find('[role="status"]').text()).toBe(
+        'Données de « demo2 » exportées (50 patients).'
+      )
+    })
+
+    it('does nothing when the confirmation is cancelled', async () => {
+      vi.mocked(getUsers).mockResolvedValue(USERS)
+      const { wrapper } = await mountAt('/admin')
+
+      await exportButton(wrapper, 1).trigger('click')
+      dialogButton('Annuler')!.click()
+      await flushPromises()
+
+      expect(dialog()).toBeNull()
+      expect(exportAccountData).not.toHaveBeenCalled()
+      expect(wrapper.find('[role="status"]').exists()).toBe(false)
+    })
+  })
+
   describe('suspension', () => {
     const rowOf = (wrapper: Awaited<ReturnType<typeof mountAt>>['wrapper'], id: number) =>
       wrapper.find(`tr[data-user-id="${id}"]`)
@@ -260,7 +320,7 @@ describe('AdminView', () => {
         (button) => button.textContent?.trim() === label
       )
 
-    it('offers Suspendre on an active account, Réactiver on a suspended one, nothing on mine', async () => {
+    it('offers Suspendre on an active account, Réactiver on a suspended one, only Exporter on mine', async () => {
       vi.mocked(getUsers).mockResolvedValue(USERS)
       const { wrapper } = await mountAt('/admin')
 
@@ -268,9 +328,9 @@ describe('AdminView', () => {
         rowOf(wrapper, id)
           .findAll('button')
           .map((b) => b.text())
-      expect(buttons(1)).toEqual([])
-      expect(buttons(3)).toEqual(['Abonnement', 'Suspendre'])
-      expect(buttons(2)).toEqual(['Abonnement', 'Réactiver'])
+      expect(buttons(1)).toEqual(['Exporter'])
+      expect(buttons(3)).toEqual(['Abonnement', 'Suspendre', 'Exporter'])
+      expect(buttons(2)).toEqual(['Abonnement', 'Réactiver', 'Exporter'])
     })
 
     it('suspends after confirmation and updates the status', async () => {

@@ -47,6 +47,26 @@ export async function setSubscription(
   return response.data
 }
 
+// Export des données d'un compte (AccountExportDto). Chaque patient non supprimé du compte a le même
+// format que GET /patients/{id} (PatientRecord) : informations personnelles, dernière fiche et
+// historique de toutes les fiches. Données de santé en clair.
+export interface AccountExport {
+  exportedAt: string
+  accountId: number
+  accountName: string
+  accountEmail: string
+  patientCount: number
+  patients: unknown[]
+}
+
+// GET /users/{id}/export : export sur demande écrite du client, quel que soit le statut du compte
+// (suspendu, abonnement expiré). Pas de libre-service : réservé à l'ADMIN, même pour son propre compte.
+// Compte inconnu → 404.
+export async function exportAccountData(userId: number): Promise<AccountExport> {
+  const response = await apiClient.get<AccountExport>(`/users/${userId}/export`)
+  return response.data
+}
+
 // Clé d'inscription (RegistrationKeyDto). Statut calculé par le back : une clé utilisée le reste,
 // la révocation prime sur l'expiration. Dates ISO (avec heure) ; null quand elles ne sont pas connues
 // (clés antérieures au suivi). usedByName est null si la clé n'est pas utilisée ou si le compte a été
