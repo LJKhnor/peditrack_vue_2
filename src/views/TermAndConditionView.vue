@@ -2,7 +2,7 @@
   <div class="legal-page">
     <h1>Conditions générales d'utilisation</h1>
     <p class="legal-intro">
-      Dernière mise à jour : 11 mai 2026. Veuillez lire attentivement ces conditions avant
+      Dernière mise à jour : 4 décembre 2026. Veuillez lire attentivement ces conditions avant
       d'utiliser l'application Pedimed.
     </p>
 
@@ -78,6 +78,10 @@
           informer sans délai l'Éditeur de tout accès non autorisé à son compte ;
         </li>
         <li>
+          tenir à jour l'adresse e-mail de son compte, utilisée pour les factures, les rappels et
+          les notifications de service, en signalant tout changement à l'Éditeur ;
+        </li>
+        <li>
           utiliser l'Application conformément aux lois et réglementations belges et européennes
           applicables, notamment le Règlement (UE) 2016/679 (RGPD), la loi belge du 30 juillet
           2018 relative à la protection des données et la réglementation relative au secret
@@ -136,6 +140,11 @@
 
       <h2>9. Prix et facturation</h2>
       <p>
+        L'Application est proposée sous la forme d'un abonnement mensuel, payable d'avance. Chaque
+        paiement donne accès à l'Application jusqu'à la fin de la période payée. Une facture
+        électronique est adressée à l'utilisateur par e-mail, à l'adresse de son compte.
+      </p>
+      <p>
         Les tarifs applicables sont ceux présentés sur la page de tarification de l'Application au
         moment de la souscription. En cas de modification tarifaire, l'utilisateur en sera informé
         avec un préavis d'au moins trente (30) jours. La poursuite de l'utilisation après ce délai
@@ -154,24 +163,49 @@
         l'article 28 du RGPD.
       </p>
 
-      <h2>11. Résiliation</h2>
+      <h2>11. Suspension, résiliation et restitution des données</h2>
       <p>
         L'utilisateur peut résilier son compte à tout moment en contactant l'Éditeur. L'Éditeur
         peut résilier ou suspendre l'accès en cas de violation des présentes CGU, avec ou sans
         préavis selon la gravité des faits.
       </p>
       <p>
-        En cas de résiliation, l'utilisateur dispose d'un délai de trente (30) jours pour exporter
-        ses données. Passé ce délai, les données pourront être supprimées, sauf obligation légale
-        de conservation.
+        <strong>Défaut de paiement.</strong> L'approche de l'échéance est signalée dans
+        l'Application. Si le paiement n'est pas reçu à l'échéance, l'Éditeur adresse un rappel par
+        e-mail à l'adresse du compte et l'accès reste ouvert pendant un délai de grâce de sept (7)
+        jours. Si ce rappel reste sans effet à l'issue de ce délai, l'accès à l'Application est
+        suspendu.
+      </p>
+      <p>
+        Pendant la suspension, les données de l'utilisateur sont conservées intactes : elles ne
+        sont ni modifiées ni supprimées. L'accès est rétabli dès réception du paiement. Si la
+        situation n'est pas régularisée dans les trente (30) jours suivant la suspension,
+        l'Éditeur peut résilier le compte, après en avoir informé l'utilisateur par e-mail.
+      </p>
+      <p>
+        <strong>Restitution des données.</strong> L'utilisateur peut obtenir à tout moment, y
+        compris pendant une suspension et dans les trente (30) jours suivant la résiliation, un
+        export de l'ensemble des données de ses patients (dossiers et historique des soins) dans
+        un format structuré et lisible par machine (JSON). Cet export n'est pas proposé en
+        libre-service dans l'Application : il est réalisé par l'Éditeur sur demande écrite,
+        envoyée depuis l'adresse e-mail du compte. Avant toute remise, l'Éditeur vérifie
+        l'identité du demandeur et peut lui demander des informations complémentaires à cette
+        fin. L'export contenant des données de santé, il est remis au seul titulaire du compte, par
+        un moyen de transmission sécurisé.
+      </p>
+      <p>
+        Passé le délai de trente (30) jours suivant la résiliation, les données sont supprimées,
+        sauf obligation légale de conservation.
       </p>
 
       <h2>12. Modifications des CGU</h2>
       <p>
-        L'Éditeur se réserve le droit de modifier les présentes CGU à tout moment. Les
-        modifications entrent en vigueur dès leur publication dans l'Application, accompagnées
-        d'une notification à l'utilisateur. La poursuite de l'utilisation après notification vaut
-        acceptation des modifications.
+        L'Éditeur se réserve le droit de modifier les présentes CGU. Chaque modification est
+        notifiée par e-mail à l'adresse du compte de l'utilisateur, avec un résumé des points
+        modifiés et leur date d'entrée en vigueur. La version en vigueur est publiée dans
+        l'Application avec sa date de mise à jour. La poursuite de l'utilisation après l'entrée en
+        vigueur vaut acceptation des modifications ; l'utilisateur qui ne les accepte pas peut
+        résilier son compte conformément à l'article 11.
       </p>
 
       <h2>13. Droit applicable et juridiction</h2>

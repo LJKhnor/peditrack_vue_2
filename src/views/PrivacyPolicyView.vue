@@ -2,7 +2,7 @@
   <div class="legal-page">
     <h1>Politique de confidentialité</h1>
     <p class="legal-intro">
-      Dernière mise à jour : 11 mai 2026. Cette politique décrit comment Pedimed collecte,
+      Dernière mise à jour : 4 décembre 2026. Cette politique décrit comment Pedimed collecte,
       utilise et protège les données à caractère personnel, conformément au Règlement (UE) 2016/679
       (RGPD) et à la loi belge du 30 juillet 2018.
     </p>
@@ -35,8 +35,8 @@
       <ul>
         <li>
           <strong>Données du professionnel (compte utilisateur) :</strong> nom, prénom, adresse
-          e-mail, informations de facturation, données de connexion et d'utilisation de
-          l'Application.
+          e-mail, informations de facturation et d'abonnement (date de fin de la période payée),
+          données de connexion et d'utilisation de l'Application.
         </li>
         <!-- RDV-DESACTIVE : version à remettre avec la prise de rendez-vous
         <li>
@@ -71,6 +71,11 @@
           RGPD).
         </li>
         <li>
+          <strong>Notifications de service</strong> (factures, rappels d'échéance, modifications
+          des CGU ou de la présente politique), envoyées à l'adresse e-mail du compte : exécution
+          du contrat (art. 6(1)(b) RGPD).
+        </li>
+        <li>
           <strong>Facturation et obligations légales :</strong> obligation légale (art. 6(1)(c)
           RGPD).
         </li>
@@ -89,16 +94,20 @@
       <h2>4. Durée de conservation</h2>
       <ul>
         <li>
-          <strong>Données du compte utilisateur :</strong> conservées pendant la durée du contrat
-          et supprimées dans les trente (30) jours suivant la résiliation, sauf obligation légale
-          de conservation (notamment comptable : 7 ans).
+          <strong>Données du compte utilisateur :</strong> conservées pendant toute la durée du
+          contrat, y compris pendant une éventuelle suspension du compte, et supprimées à l'issue
+          des trente (30) jours suivant la résiliation, sauf obligation légale de conservation
+          (notamment comptable : 7 ans pour les données de facturation).
         </li>
         <li>
           <strong>Données des patients :</strong> conservées aussi longtemps que le professionnel
           de santé les maintient dans l'Application. Il appartient au professionnel de respecter les
           durées de conservation applicables à sa profession. En Belgique, il est généralement
           recommandé de conserver les dossiers patients paramédicaux pendant au moins trente (30)
-          ans à compter du dernier contact.
+          ans à compter du dernier contact. Pendant une suspension du compte, ces données sont
+          conservées sans modification. Après la résiliation, elles restent à la disposition du
+          professionnel pendant trente (30) jours, pour un export sur demande écrite (article 11
+          des CGU), puis sont supprimées.
         </li>
         <li>
           <strong>Données techniques (journaux) :</strong> conservées pour une durée maximale de
@@ -110,11 +119,13 @@
       <p>
         Les données traitées dans Pedimed sont accessibles uniquement au professionnel de santé
         titulaire du compte. L'Éditeur n'a accès aux données patients qu'à des fins de maintenance
-        technique ou de support, et uniquement avec l'autorisation explicite de l'utilisateur.
+        technique ou de support, avec l'autorisation explicite de l'utilisateur, ou pour réaliser
+        l'export de ces données que l'utilisateur a demandé par écrit. Cet export est remis au seul
+        titulaire du compte, après vérification de son identité.
       </p>
       <p>
         L'Éditeur peut faire appel à des sous-traitants techniques (hébergeur, fournisseur de
-        messagerie) tenus au respect du RGPD et liés par un contrat de sous-traitance conforme à
+        messagerie, logiciel de comptabilité et de facturation) tenus au respect du RGPD et liés par un contrat de sous-traitance conforme à
         l'article 28 du RGPD. Aucune vente ni communication des données à des tiers à des fins
         commerciales n'est effectuée.
       </p>
@@ -180,6 +191,11 @@
         directement au professionnel de santé responsable du traitement.
       </p>
       <p>
+        Pour répondre à une demande d'accès ou de portabilité d'un patient, le professionnel peut
+        consulter le dossier dans l'Application ou demander à l'Éditeur l'export de ses données
+        (article 11 des CGU).
+      </p>
+      <p>
         En cas de désaccord, vous pouvez introduire une réclamation auprès de l'Autorité de
         protection des données (APD) : <strong>contact@apd-gba.be</strong> —
         www.autoriteprotectiondonnees.be.
@@ -195,8 +211,9 @@
       <h2>10. Modifications de la politique de confidentialité</h2>
       <p>
         L'Éditeur se réserve le droit de modifier la présente politique à tout moment. Toute
-        modification substantielle sera notifiée aux utilisateurs avec un préavis raisonnable. La
-        version en vigueur est celle affichée dans l'Application avec sa date de mise à jour.
+        modification substantielle sera notifiée aux utilisateurs avec un préavis raisonnable, par
+        e-mail à l'adresse de leur compte, avec un résumé des points modifiés. La version en vigueur
+        est celle affichée dans l'Application avec sa date de mise à jour.
       </p>
 
       <h2>11. Contact</h2>
