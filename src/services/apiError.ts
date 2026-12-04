@@ -9,6 +9,8 @@ export interface ProblemDetail {
   instance?: string
   // présent uniquement pour une erreur de validation (400) : { champ: message }
   errors?: Record<string, string>
+  // cause précise d'un refus, quand le statut ne suffit pas (ex. 403 'ACCOUNT_DISABLED' à la connexion)
+  code?: string
 }
 
 interface ErrorWithResponse {
@@ -34,4 +36,10 @@ export function problemOf(error: unknown): ProblemDetail | null {
 export function fieldErrors(error: unknown): Record<string, string> {
   const errors = problemOf(error)?.errors
   return typeof errors === 'object' && errors !== null ? errors : {}
+}
+
+// Code d'erreur métier (`code` du ProblemDetail), ou undefined s'il n'y en a pas
+export function errorCode(error: unknown): string | undefined {
+  const code = problemOf(error)?.code
+  return typeof code === 'string' ? code : undefined
 }

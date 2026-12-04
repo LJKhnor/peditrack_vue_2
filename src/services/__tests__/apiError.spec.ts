@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { errorStatus, fieldErrors, problemOf } from '../apiError'
+import { errorCode, errorStatus, fieldErrors, problemOf } from '../apiError'
 
 const problem = {
   type: 'about:blank',
@@ -29,5 +29,12 @@ describe('apiError', () => {
     const error = { response: { status: 500, data: 'Internal Server Error' } }
     expect(problemOf(error)).toBeNull()
     expect(fieldErrors(error)).toEqual({})
+  })
+
+  it('reads the business code of a refusal', () => {
+    const error = { response: { status: 403, data: { status: 403, code: 'ACCOUNT_DISABLED' } } }
+    expect(errorCode(error)).toBe('ACCOUNT_DISABLED')
+    expect(errorCode({ response: { status: 401, data: { status: 401 } } })).toBeUndefined()
+    expect(errorCode(new Error('Network Error'))).toBeUndefined()
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // RDV-DESACTIVE : remettre mdiCalendarMonth avec la carte Rendez-vous
-import { mdiAccountGroup, mdiMap, mdiDatabaseArrowDown, mdiChartBar } from '@mdi/js'
+import { mdiAccountGroup, mdiMap, mdiDatabase, mdiChartBar } from '@mdi/js'
 import WelcomeItem from './WelcomeItem.vue'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
 </script>
@@ -9,9 +9,9 @@ import MdiComponent from '@/components/icons/MdiComponent.vue'
   <!-- Les tuiles suivent l'ordre des liens de la NavBar -->
   <div class="features-grid">
     <WelcomeItem to="/data">
-      <template #icon><MdiComponent :mdiValue="mdiDatabaseArrowDown" /></template>
+      <template #icon><MdiComponent :mdiValue="mdiDatabase" /></template>
       <template #heading>Données</template>
-      Exportez et gérez les données médicales de vos patients.
+      Consultez et gérez les données médicales de vos patients.
     </WelcomeItem>
 
     <!-- RDV-DESACTIVE : à réactiver avec la prise de rendez-vous

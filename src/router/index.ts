@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isAuthenticated } from '../middlewares/auth.js'
+import { routeRedirect } from '../middlewares/auth.js'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -92,15 +92,26 @@ const router = createRouter({
       meta: {
         requiresAuth: true
       }
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('../views/AdminView.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true
+      }
     }
   ]
 })
 
+// Non connecté → /login ; page d'administration sans le rôle ADMIN → accueil
 router.beforeEach((to, from, next) => {
-  if (to.meta.requiresAuth && !isAuthenticated()) {
-    next('/login') // Redirige vers la page de login si non authentifié
+  const redirect = routeRedirect(to.meta)
+  if (redirect) {
+    next(redirect)
   } else {
-    next() // Autorise l'accès
+    next()
   }
 })
 

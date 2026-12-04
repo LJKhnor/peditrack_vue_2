@@ -23,6 +23,7 @@
         <RouterLink to="/patient" @click="closeMenu">Patients</RouterLink>
         <RouterLink to="/map" @click="closeMenu">Carte</RouterLink>
         <RouterLink to="/stats" @click="closeMenu">Statistiques</RouterLink>
+        <RouterLink v-if="isAdminUser" to="/admin" @click="closeMenu">Administration</RouterLink>
       </nav>
 
       <div class="navbar-user">
@@ -42,8 +43,9 @@
 
 <script>
 import router from '@/router'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import AuthService from '@/services/AuthService.ts'
+import { isAdmin } from '@/middlewares/auth.js'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
 import { mdiCog, mdiMenu, mdiClose } from '@mdi/js'
 import { RouterLink } from 'vue-router'
@@ -58,12 +60,19 @@ export default {
     let closeIcon = mdiClose
     const isLogIn = ref(false)
     const isMenuOpen = ref(false)
+    // Rôle lu dans le token : la page se recharge après la connexion (Login.vue)
+    const isAdminUser = ref(false)
 
-    const user = AuthService.getCurrentUser()
-    if (AuthService.isCurrentUserConnected() && user) {
-      username.value = user.username
-      isLogIn.value = true
+    // Relu à chaque navigation : une session expirée (401, src/axios.ts) vide le localStorage
+    // et renvoie vers /login sans recharger la page
+    function readSession() {
+      const user = AuthService.getCurrentUser()
+      isLogIn.value = AuthService.isCurrentUserConnected() && !!user
+      username.value = isLogIn.value ? user.username : ''
+      isAdminUser.value = isLogIn.value && isAdmin()
     }
+    readSession()
+    watch(() => router.currentRoute.value.fullPath, readSession)
     async function logout() {
       AuthService.logout()
       await router.push('/login')
@@ -74,7 +83,17 @@ export default {
       isMenuOpen.value = false
     }
 
-    return { isLogIn, username, cogIcon, menuIcon, closeIcon, isMenuOpen, closeMenu, logout }
+    return {
+      isLogIn,
+      isAdminUser,
+      username,
+      cogIcon,
+      menuIcon,
+      closeIcon,
+      isMenuOpen,
+      closeMenu,
+      logout
+    }
   }
 }
 </script>

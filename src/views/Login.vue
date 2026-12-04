@@ -37,7 +37,7 @@
 import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 import AuthService from '@/services/AuthService.ts'
-import { errorStatus } from '@/services/apiError'
+import { errorCode, errorStatus } from '@/services/apiError'
 import PasswordToggle from '@/components/PasswordToggle.vue'
 export default {
   name: 'LoginVue',
@@ -73,6 +73,9 @@ export default {
       if (status === undefined)
         return 'Impossible de contacter le serveur. Vérifiez votre connexion.'
       if (status === 401) return "Nom d'utilisateur ou mot de passe incorrect."
+      // renvoyé seulement si le mot de passe est correct
+      if (status === 403 && errorCode(error) === 'ACCOUNT_DISABLED')
+        return 'Votre compte est suspendu. Contactez Pedimed pour le réactiver.'
       if (status === 429)
         return 'Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.'
       return 'Une erreur est survenue. Veuillez réessayer.'
