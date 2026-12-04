@@ -36,6 +36,12 @@
       class="admin-panel"
     >
       <template v-if="tab.value === 'comptes'">
+        <div v-if="!loading && !error" class="accounts-toolbar">
+          <button type="button" class="btn" @click="openCreate">Créer un compte</button>
+          <p v-if="createdName" class="created-notice" role="status">
+            Compte « {{ createdName }} » créé.
+          </p>
+        </div>
         <p v-if="loading" class="admin-status">Chargement des comptes…</p>
         <p v-else-if="error" class="admin-status admin-error" role="alert">{{ error }}</p>
         <p v-else-if="users.length === 0" class="admin-status">Aucun compte.</p>
@@ -106,6 +112,8 @@
 
       <p v-else class="admin-status">À venir.</p>
     </div>
+
+    <CreateAccountModal v-if="creating" @close="creating = false" @created="onCreated" />
 
     <BaseModal
       v-if="toggleTarget"
@@ -214,6 +222,7 @@ import { formatDay, isoDay, nextPaidUntil } from '@/utils/subscription'
 import { errorStatus } from '@/services/apiError'
 import BaseModal from '@/components/patients/BaseModal.vue'
 import RegistrationKeysPanel from '@/components/admin/RegistrationKeysPanel.vue'
+import CreateAccountModal from '@/components/admin/CreateAccountModal.vue'
 
 type TabValue = 'comptes' | 'cles' | 'annonces'
 
@@ -263,6 +272,21 @@ const sortedUsers = computed(() =>
 
 function roleLabel(role: string) {
   return role === 'ADMIN' ? 'Administrateur' : 'Praticien'
+}
+
+// Création d'un compte sans clé d'inscription
+const creating = ref(false)
+const createdName = ref('')
+
+function openCreate() {
+  createdName.value = ''
+  creating.value = true
+}
+
+function onCreated(account: AdminUser) {
+  users.value = [...users.value, account]
+  createdName.value = account.name
+  creating.value = false
 }
 
 // Suspension / réactivation, après confirmation
@@ -444,6 +468,19 @@ h1 {
   outline: 2px solid var(--color-theme);
   outline-offset: 4px;
   border-radius: 4px;
+}
+
+.accounts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.created-notice {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 .account {

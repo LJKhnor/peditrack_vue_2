@@ -82,7 +82,8 @@
 import router from '@/router'
 import { ref, reactive } from 'vue'
 import apiClient from '../axios'
-import { errorStatus, fieldErrors } from '@/services/apiError'
+import { errorStatus } from '@/services/apiError'
+import { accountErrorMessage } from '@/utils/accountForm'
 import PasswordToggle from '@/components/PasswordToggle.vue'
 export default {
   components: { PasswordToggle },
@@ -98,34 +99,10 @@ export default {
     const showError = ref(false)
     const isLoading = ref(false)
 
-    // Messages des champs refusés par la validation du backend (400 avec `errors`)
-    const FIELD_MESSAGES = {
-      username: "Le nom d'utilisateur est obligatoire.",
-      mail: "L'adresse email est invalide.",
-      password:
-        'Le mot de passe doit contenir au moins 8 caractères, dont une majuscule, une minuscule, ' +
-        'un chiffre et un caractère spécial (@#$%^&+=!*()_-).',
-      registrationKey: "La clé d'activation est obligatoire."
-    }
-
-    // Les erreurs sont des ProblemDetail dont le `detail` est en anglais : on traduit le statut
+    // Messages partagés avec la création de compte par l'admin ; un 400 sans erreur de champ est
+    // une clé d'activation au mauvais format ou refusée
     function resolveErrorMessage(error) {
-      const status = errorStatus(error)
-      if (status === undefined)
-        return 'Impossible de contacter le serveur. Vérifiez votre connexion.'
-
-      if (status === 409) return "Ce nom d'utilisateur ou cette adresse email est déjà utilisé."
-      if (status === 400) {
-        const fields = Object.keys(fieldErrors(error))
-        if (fields.length > 0) {
-          return fields
-            .map((field) => FIELD_MESSAGES[field] ?? 'Les informations saisies sont invalides.')
-            .join(' ')
-        }
-        // 400 sans erreur de champ : clé d'activation au mauvais format ou refusée
-        return "Clé d'activation invalide, déjà utilisée ou expirée."
-      }
-      return 'Une erreur est survenue. Veuillez réessayer.'
+      return accountErrorMessage(error, "Clé d'activation invalide, déjà utilisée ou expirée.")
     }
 
     async function register() {

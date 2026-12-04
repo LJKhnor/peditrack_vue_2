@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import AdminView from '../AdminView.vue'
 import {
+  createAccount,
   getKeys,
   getUsers,
   setSubscription,
@@ -14,6 +15,7 @@ vi.mock('@/services/AdminService', () => ({
   getUsers: vi.fn(),
   setUserActive: vi.fn(),
   setSubscription: vi.fn(),
+  createAccount: vi.fn(),
   // onglet Clés (RegistrationKeysPanel, testé à part)
   getKeys: vi.fn(),
   generateKeys: vi.fn(),
@@ -80,6 +82,7 @@ describe('AdminView', () => {
     vi.mocked(getUsers).mockReset()
     vi.mocked(setUserActive).mockReset()
     vi.mocked(setSubscription).mockReset()
+    vi.mocked(createAccount).mockReset()
     vi.mocked(getKeys).mockReset().mockResolvedValue([])
     document.body.innerHTML = ''
     // seule la date est figée : les promesses et les timers restent réels
@@ -184,6 +187,67 @@ describe('AdminView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toContain('Impossible de charger les comptes')
     expect(wrapper.find('table').exists()).toBe(false)
+  })
+
+  describe('account creation', () => {
+    const dialog = () => document.body.querySelector('[role="dialog"]')
+    const createButton = (wrapper: Awaited<ReturnType<typeof mountAt>>['wrapper']) =>
+      wrapper.findAll('button').find((b) => b.text() === 'Créer un compte')!
+
+    it('adds the created account to the list, in name order', async () => {
+      vi.mocked(getUsers).mockResolvedValue(USERS)
+      vi.mocked(createAccount).mockResolvedValue(
+        account({ id: 9, name: 'Céline', email: 'celine@exemple.be' })
+      )
+      const { wrapper } = await mountAt('/admin')
+
+      await createButton(wrapper).trigger('click')
+      expect(dialog()?.getAttribute('aria-label')).toBe('Créer un compte')
+
+      const typeIn = (id: string, value: string) => {
+        const input = document.body.querySelector<HTMLInputElement>(`#${id}`)!
+        input.value = value
+        input.dispatchEvent(new Event('input'))
+      }
+      typeIn('new-username', 'Céline')
+      typeIn('new-mail', 'celine@exemple.be')
+      typeIn('new-password', 'Abcdefg1!')
+      await flushPromises()
+      document.body.querySelector('#create-account-form')!.dispatchEvent(new Event('submit'))
+      await flushPromises()
+
+      expect(dialog()).toBeNull()
+      expect(wrapper.findAll('tbody tr').map((row) => row.attributes('data-user-id'))).toEqual([
+        '1',
+        '9',
+        '3',
+        '2'
+      ])
+      expect(wrapper.find('[role="status"]').text()).toBe('Compte « Céline » créé.')
+      expect(wrapper.find('[role="tab"]').text()).toBe('Comptes 4')
+    })
+
+    it('closes the form without change when cancelled', async () => {
+      vi.mocked(getUsers).mockResolvedValue(USERS)
+      const { wrapper } = await mountAt('/admin')
+
+      await createButton(wrapper).trigger('click')
+      ;[...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')]
+        .find((b) => b.textContent?.trim() === 'Annuler')!
+        .click()
+      await flushPromises()
+
+      expect(dialog()).toBeNull()
+      expect(createAccount).not.toHaveBeenCalled()
+      expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+    })
+
+    it('hides the button while the accounts cannot be loaded', async () => {
+      vi.mocked(getUsers).mockRejectedValue(new Error('403'))
+      const { wrapper } = await mountAt('/admin')
+
+      expect(wrapper.findAll('button').some((b) => b.text() === 'Créer un compte')).toBe(false)
+    })
   })
 
   describe('suspension', () => {

@@ -11,6 +11,22 @@ export async function getUsers(): Promise<AdminUser[]> {
   return response.data
 }
 
+// Compte créé par l'admin : rôle USER, actif. Mêmes règles que l'inscription publique, sans clé.
+export interface NewAccount {
+  username: string
+  mail: string
+  password: string
+  // dernier jour payé (AAAA-MM-JJ), null = sans limite
+  paidUntil: string | null
+}
+
+// POST /users/ : crée un compte sans clé d'inscription (aucune clé consommée), renvoie le compte.
+// 409 : nom ou email déjà utilisé ; 400 : validation (`errors` par champ) ou date illisible.
+export async function createAccount(account: NewAccount): Promise<AdminUser> {
+  const response = await apiClient.post<AdminUser>('/users/', account)
+  return response.data
+}
+
 // PUT /users/{id}/active : suspend (false) ou réactive (true) un compte, renvoie le compte à jour.
 // Un compte suspendu ne peut plus se connecter (403 ACCOUNT_DISABLED) ; une session déjà ouverte
 // reste valable jusqu'à l'expiration de son token (1 h). Le back refuse (400) de se suspendre soi-même.
