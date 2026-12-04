@@ -2,12 +2,22 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import AdminView from '../AdminView.vue'
-import { getUsers, setSubscription, setUserActive, type AdminUser } from '@/services/AdminService'
+import {
+  getKeys,
+  getUsers,
+  setSubscription,
+  setUserActive,
+  type AdminUser
+} from '@/services/AdminService'
 
 vi.mock('@/services/AdminService', () => ({
   getUsers: vi.fn(),
   setUserActive: vi.fn(),
-  setSubscription: vi.fn()
+  setSubscription: vi.fn(),
+  // onglet Clés (RegistrationKeysPanel, testé à part)
+  getKeys: vi.fn(),
+  generateKeys: vi.fn(),
+  revokeKey: vi.fn()
 }))
 vi.mock('@/services/AuthService', () => ({ default: { getCurrentUserId: () => 1 } }))
 
@@ -70,6 +80,7 @@ describe('AdminView', () => {
     vi.mocked(getUsers).mockReset()
     vi.mocked(setUserActive).mockReset()
     vi.mocked(setSubscription).mockReset()
+    vi.mocked(getKeys).mockReset().mockResolvedValue([])
     document.body.innerHTML = ''
     // seule la date est figée : les promesses et les timers restent réels
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -143,6 +154,22 @@ describe('AdminView', () => {
 
     expect(router.currentRoute.value.query.onglet).toBe('cles')
     expect(visiblePanel(wrapper)).toEqual(['panel-cles'])
+  })
+
+  it('loads the registration keys only when their tab is opened', async () => {
+    vi.mocked(getUsers).mockResolvedValue(USERS)
+    const { wrapper } = await mountAt('/admin')
+    expect(getKeys).not.toHaveBeenCalled()
+
+    await wrapper.findAll('[role="tab"]')[1].trigger('click')
+    await flushPromises()
+    expect(getKeys).toHaveBeenCalledTimes(1)
+
+    // retour sur Comptes puis Clés : pas de rechargement
+    await wrapper.findAll('[role="tab"]')[0].trigger('click')
+    await wrapper.findAll('[role="tab"]')[1].trigger('click')
+    await flushPromises()
+    expect(getKeys).toHaveBeenCalledTimes(1)
   })
 
   it('opens the tab given in the URL', async () => {

@@ -102,6 +102,8 @@
         </div>
       </template>
 
+      <RegistrationKeysPanel v-else-if="tab.value === 'cles'" :active="activeTab === 'cles'" />
+
       <p v-else class="admin-status">À venir.</p>
     </div>
 
@@ -211,6 +213,7 @@ import type { SubscriptionStatus } from '@/services/AccountService'
 import { formatDay, isoDay, nextPaidUntil } from '@/utils/subscription'
 import { errorStatus } from '@/services/apiError'
 import BaseModal from '@/components/patients/BaseModal.vue'
+import RegistrationKeysPanel from '@/components/admin/RegistrationKeysPanel.vue'
 
 type TabValue = 'comptes' | 'cles' | 'annonces'
 
@@ -358,6 +361,9 @@ onMounted(async () => {
 })
 </script>
 
+<!-- tableau, boutons et badges partagés avec les onglets de l'administration -->
+<style scoped src="../components/admin/admin-shared.css"></style>
+
 <style scoped>
 .admin {
   width: 100%;
@@ -440,47 +446,6 @@ h1 {
   border-radius: 4px;
 }
 
-.admin-status {
-  color: var(--color-text-secondary);
-}
-
-.admin-error {
-  color: #b91c1c;
-}
-
-/* Tableau : même apparence que la liste des patients (DataView) */
-.table-wrapper {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  overflow-x: auto;
-  background: var(--color-surface);
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.admin-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #fff;
-  background: var(--color-theme);
-  padding: 0.625rem 0.875rem;
-  white-space: nowrap;
-}
-
-.admin-table td {
-  padding: 0.625rem 0.875rem;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text);
-  vertical-align: middle;
-}
-
 .account {
   display: flex;
   flex-direction: column;
@@ -501,15 +466,6 @@ h1 {
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
-}
-
-.actions-cell {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.actions-cell .row-btn + .row-btn {
-  margin-left: 0.375rem;
 }
 
 .subscription {
@@ -551,83 +507,5 @@ h1 {
   background: var(--color-background);
   color: var(--color-text);
   font: inherit;
-}
-
-/* Boutons de ligne et de confirmation : même apparence que la liste des patients (DataView) */
-.row-btn {
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.8125rem;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.row-btn:hover {
-  color: var(--color-theme);
-  border-color: var(--color-theme);
-}
-
-.row-btn-danger:hover {
-  color: #dc2626;
-  border-color: #dc2626;
-}
-
-.row-btn:disabled,
-.btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.btn-danger {
-  background: #dc2626;
-}
-
-.btn-danger:hover {
-  background: #b91c1c;
-  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.25);
-}
-
-.modal-error {
-  margin-bottom: 0.75rem;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
-  border: 1px solid;
-}
-
-/* Les couleurs restent lisibles en jour comme en nuit (fond translucide, texte hérité) */
-.status-ok {
-  background: rgba(42, 125, 79, 0.12);
-  border-color: rgba(42, 125, 79, 0.5);
-}
-
-.status-warn {
-  background: rgba(217, 119, 6, 0.12);
-  border-color: rgba(217, 119, 6, 0.5);
-}
-
-.status-off {
-  background: rgba(185, 28, 28, 0.12);
-  border-color: rgba(185, 28, 28, 0.5);
 }
 </style>

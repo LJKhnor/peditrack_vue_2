@@ -30,3 +30,41 @@ export async function setSubscription(
   const response = await apiClient.put<AdminUser>(`/users/${userId}/subscription`, { paidUntil })
   return response.data
 }
+
+// Clé d'inscription (RegistrationKeyDto). Statut calculé par le back : une clé utilisée le reste,
+// la révocation prime sur l'expiration. Dates ISO (avec heure) ; null quand elles ne sont pas connues
+// (clés antérieures au suivi). usedByName est null si la clé n'est pas utilisée ou si le compte a été
+// supprimé depuis.
+export type RegistrationKeyStatus = 'AVAILABLE' | 'USED' | 'EXPIRED' | 'REVOKED'
+
+export interface RegistrationKey {
+  id: number
+  key: string
+  status: RegistrationKeyStatus
+  createdAt: string | null
+  expiresAt: string | null
+  usedAt: string | null
+  usedByUserId: number | null
+  usedByName: string | null
+}
+
+// GET /keys : toutes les clés, les plus récentes d'abord
+export async function getKeys(): Promise<RegistrationKey[]> {
+  const response = await apiClient.get<RegistrationKey[]>('/keys')
+  return response.data
+}
+
+// POST /keys/generate : crée `count` clés (1 à 50) valables `validityDays` jours (1 à 365),
+// renvoie leurs valeurs (XXXX-XXXX-XXXX-XXXX) ; hors limites → 400
+export async function generateKeys(count: number, validityDays: number): Promise<string[]> {
+  const response = await apiClient.post<string[]>('/keys/generate', null, {
+    params: { count, validityDays }
+  })
+  return response.data
+}
+
+// PUT /keys/{id}/revoke : la clé ne permet plus de s'inscrire ; clé déjà utilisée → 400
+export async function revokeKey(keyId: number): Promise<RegistrationKey> {
+  const response = await apiClient.put<RegistrationKey>(`/keys/${keyId}/revoke`)
+  return response.data
+}
