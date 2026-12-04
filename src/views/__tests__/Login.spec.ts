@@ -33,6 +33,14 @@ describe('Login', () => {
     expect(message).toContain('Votre compte est suspendu')
   })
 
+  it('says the subscription has expired on a 403 SUBSCRIPTION_EXPIRED', async () => {
+    const message = await loginRefusedWith({
+      status: 403,
+      data: { status: 403, code: 'SUBSCRIPTION_EXPIRED' }
+    })
+    expect(message).toContain('Votre abonnement a expiré')
+  })
+
   it('says the credentials are wrong on a 401, whatever the account status', async () => {
     const message = await loginRefusedWith({ status: 401, data: { status: 401 } })
     expect(message).toBe("Nom d'utilisateur ou mot de passe incorrect.")

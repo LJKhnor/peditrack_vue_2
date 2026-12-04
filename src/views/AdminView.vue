@@ -46,6 +46,7 @@
                 <th scope="col">Compte</th>
                 <th scope="col">Rôle</th>
                 <th scope="col">Statut</th>
+                <th scope="col">Abonnement</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -66,17 +67,34 @@
                     {{ user.active ? 'Actif' : 'Suspendu' }}
                   </span>
                 </td>
+                <td>
+                  <div class="subscription">
+                    <span>{{ paidUntilLabel(user) }}</span>
+                    <span
+                      v-if="SUBSCRIPTION_BADGES[user.subscriptionStatus]"
+                      class="status-badge"
+                      :class="SUBSCRIPTION_BADGES[user.subscriptionStatus]?.class"
+                    >
+                      {{ SUBSCRIPTION_BADGES[user.subscriptionStatus]?.label }}
+                    </span>
+                  </div>
+                </td>
                 <td class="actions-cell">
-                  <!-- pas d'action sur son propre compte : le back refuse de se suspendre soi-même -->
-                  <button
-                    v-if="user.id !== currentUserId"
-                    type="button"
-                    class="row-btn"
-                    :class="{ 'row-btn-danger': user.active }"
-                    @click="askToggle(user)"
-                  >
-                    {{ user.active ? 'Suspendre' : 'Réactiver' }}
-                  </button>
+                  <!-- pas d'action sur son propre compte : le back refuse de se suspendre ou de
+                       modifier son propre abonnement -->
+                  <template v-if="user.id !== currentUserId">
+                    <button type="button" class="row-btn" @click="openSubscription(user)">
+                      Abonnement
+                    </button>
+                    <button
+                      type="button"
+                      class="row-btn"
+                      :class="{ 'row-btn-danger': user.active }"
+                      @click="askToggle(user)"
+                    >
+                      {{ user.active ? 'Suspendre' : 'Réactiver' }}
+                    </button>
+                  </template>
                 </td>
               </tr>
             </tbody>
@@ -117,6 +135,70 @@
         </button>
       </template>
     </BaseModal>
+
+    <BaseModal
+      v-if="subscriptionTarget"
+      :title="`Abonnement de ${subscriptionTarget.name}`"
+      @close="closeSubscription"
+    >
+      <p v-if="subscriptionError" class="admin-error modal-error" role="alert">
+        {{ subscriptionError }}
+      </p>
+      <p class="subscription-current">
+        Actuellement : <strong>{{ paidUntilLabel(subscriptionTarget) }}</strong>
+        <template v-if="subscriptionTarget.accessEndsOn">
+          (connexion acceptée jusqu'au {{ formatDay(subscriptionTarget.accessEndsOn) }} inclus)
+        </template>
+      </p>
+
+      <div class="subscription-options">
+        <div class="subscription-option">
+          <button
+            type="button"
+            class="btn"
+            :disabled="savingSubscription"
+            @click="saveSubscription(subscriptionTarget, extendedPaidUntil)"
+          >
+            +1 mois
+          </button>
+          <span>payé jusqu'au {{ formatDay(extendedPaidUntil) }}</span>
+        </div>
+
+        <form
+          class="subscription-option"
+          @submit.prevent="saveSubscription(subscriptionTarget, customPaidUntil)"
+        >
+          <label for="paid-until">Payé jusqu'au</label>
+          <input id="paid-until" v-model="customPaidUntil" type="date" required />
+          <button type="submit" class="row-btn" :disabled="savingSubscription || !customPaidUntil">
+            Enregistrer la date
+          </button>
+        </form>
+
+        <div v-if="subscriptionTarget.paidUntil !== null" class="subscription-option">
+          <button
+            type="button"
+            class="row-btn"
+            :disabled="savingSubscription"
+            @click="saveSubscription(subscriptionTarget, null)"
+          >
+            Sans limite
+          </button>
+          <span>retire la date : plus de coupure</span>
+        </div>
+      </div>
+
+      <template #footer>
+        <button
+          type="button"
+          class="row-btn"
+          :disabled="savingSubscription"
+          @click="closeSubscription"
+        >
+          Fermer
+        </button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -124,7 +206,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthService from '@/services/AuthService'
-import { getUsers, setUserActive, type AdminUser } from '@/services/AdminService'
+import { getUsers, setSubscription, setUserActive, type AdminUser } from '@/services/AdminService'
+import type { SubscriptionStatus } from '@/services/AccountService'
+import { formatDay, isoDay, nextPaidUntil } from '@/utils/subscription'
 import { errorStatus } from '@/services/apiError'
 import BaseModal from '@/components/patients/BaseModal.vue'
 
@@ -211,6 +295,54 @@ async function confirmToggle(user: AdminUser) {
     toggleError.value =
       errorStatus(e) === 400
         ? 'Vous ne pouvez pas suspendre votre propre compte.'
+        : 'La modification a échoué. Réessayez dans quelques instants.'
+  }
+}
+
+// Abonnement : « payé jusqu'au », statut calculé par le back (délai de grâce compris)
+const SUBSCRIPTION_BADGES: Partial<Record<SubscriptionStatus, { label: string; class: string }>> = {
+  GRACE: { label: 'En délai de grâce', class: 'status-warn' },
+  EXPIRED: { label: 'Abonnement expiré', class: 'status-off' }
+}
+
+function paidUntilLabel(user: AdminUser) {
+  return user.paidUntil === null ? 'Sans limite' : `Payé jusqu'au ${formatDay(user.paidUntil)}`
+}
+
+const subscriptionTarget = ref<AdminUser | null>(null)
+const customPaidUntil = ref('')
+const savingSubscription = ref(false)
+const subscriptionError = ref('')
+
+// « +1 mois » part de la date payée, ou d'aujourd'hui si elle est dépassée
+const extendedPaidUntil = computed(() =>
+  nextPaidUntil(subscriptionTarget.value?.paidUntil ?? null, isoDay())
+)
+
+function openSubscription(user: AdminUser) {
+  subscriptionError.value = ''
+  customPaidUntil.value = user.paidUntil ?? ''
+  subscriptionTarget.value = user
+}
+
+function closeSubscription() {
+  if (savingSubscription.value) return
+  subscriptionTarget.value = null
+}
+
+async function saveSubscription(user: AdminUser, paidUntil: string | null) {
+  savingSubscription.value = true
+  subscriptionError.value = ''
+  try {
+    const updated = await setSubscription(user.id, paidUntil)
+    users.value = users.value.map((u) => (u.id === updated.id ? updated : u))
+    savingSubscription.value = false
+    subscriptionTarget.value = null
+  } catch (e) {
+    savingSubscription.value = false
+    subscriptionError.value =
+      errorStatus(e) === 400
+        ? "La date n'a pas été acceptée. Vérifiez-la et réessayez."
         : 'La modification a échoué. Réessayez dans quelques instants.'
   }
 }
@@ -376,6 +508,51 @@ h1 {
   white-space: nowrap;
 }
 
+.actions-cell .row-btn + .row-btn {
+  margin-left: 0.375rem;
+}
+
+.subscription {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.subscription-current {
+  margin-bottom: 1rem;
+}
+
+.subscription-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.subscription-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.subscription-option label {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.subscription-option input {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
 /* Boutons de ligne et de confirmation : même apparence que la liste des patients (DataView) */
 .row-btn {
   padding: 0.3rem 0.75rem;
@@ -442,6 +619,11 @@ h1 {
 .status-ok {
   background: rgba(42, 125, 79, 0.12);
   border-color: rgba(42, 125, 79, 0.5);
+}
+
+.status-warn {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.5);
 }
 
 .status-off {

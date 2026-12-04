@@ -76,6 +76,8 @@ export default {
       // renvoyé seulement si le mot de passe est correct
       if (status === 403 && errorCode(error) === 'ACCOUNT_DISABLED')
         return 'Votre compte est suspendu. Contactez Pedimed pour le réactiver.'
+      if (status === 403 && errorCode(error) === 'SUBSCRIPTION_EXPIRED')
+        return 'Votre abonnement a expiré. Contactez Pedimed pour le renouveler.'
       if (status === 429)
         return 'Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.'
       return 'Une erreur est survenue. Veuillez réessayer.'

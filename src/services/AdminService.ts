@@ -1,19 +1,9 @@
 import apiClient from '@/axios'
+import type { Account } from '@/services/AccountService'
 
-// Compte d'un praticien tel que le renvoie l'API (UserDto). Endpoints réservés à l'ADMIN :
+// Compte d'un praticien (UserDto, voir AccountService). Endpoints réservés à l'ADMIN :
 // le back répond 403 à un autre compte.
-export interface AdminUser {
-  id: number
-  name: string
-  email: string
-  street: string | null
-  postalCode: string | null
-  city: string | null
-  // false : compte suspendu, la connexion est refusée
-  active: boolean
-  // autorité brute : 'USER' ou 'ADMIN'
-  role: string
-}
+export type AdminUser = Account
 
 // GET /users/all : tous les comptes
 export async function getUsers(): Promise<AdminUser[]> {
@@ -28,5 +18,15 @@ export async function setUserActive(userId: number, active: boolean): Promise<Ad
   const response = await apiClient.put<AdminUser>(`/users/${userId}/active`, null, {
     params: { active }
   })
+  return response.data
+}
+
+// PUT /users/{id}/subscription : fixe le dernier jour payé (AAAA-MM-JJ), null = sans limite.
+// Le back refuse (400) de modifier son propre abonnement.
+export async function setSubscription(
+  userId: number,
+  paidUntil: string | null
+): Promise<AdminUser> {
+  const response = await apiClient.put<AdminUser>(`/users/${userId}/subscription`, { paidUntil })
   return response.data
 }

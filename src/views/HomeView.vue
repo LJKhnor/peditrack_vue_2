@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { mdiLightbulbOnOutline } from '@mdi/js'
+import { onMounted, ref } from 'vue'
+import { mdiAlertCircleOutline, mdiLightbulbOnOutline } from '@mdi/js'
 import TheWelcome from '../components/TheWelcome.vue'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
 import AuthService from '@/services/AuthService'
+import { getAccount } from '@/services/AccountService'
+import { formatDay, isoDay, renewalNotice, type RenewalNotice } from '@/utils/subscription'
 
 const user = AuthService.getCurrentUser()
 const username = user?.username ?? ''
@@ -12,6 +15,23 @@ const today = new Date().toLocaleDateString('fr-FR', {
   month: 'long',
   day: 'numeric'
 })
+
+// Bandeau d'échéance de l'abonnement, lu sur le compte (pas dans le token, qui peut dater)
+const notice = ref<RenewalNotice | null>(null)
+onMounted(async () => {
+  const userId = AuthService.getCurrentUserId()
+  if (userId === undefined || userId === null) return
+  try {
+    notice.value = renewalNotice(await getAccount(userId), isoDay())
+  } catch {
+    // le bandeau est un rappel : sans réponse, on n'affiche rien
+  }
+})
+
+function dueText(days: number) {
+  if (days === 0) return "aujourd'hui"
+  return days === 1 ? 'demain' : `dans ${days} jours`
+}
 
 const SUGGESTION_EMAIL = 'lejeune.joachim.dev@gmail.com'
 const suggestionBody = [
@@ -34,6 +54,19 @@ const suggestionHref = `mailto:${SUGGESTION_EMAIL}?subject=${encodeURIComponent(
         Bonjour, <span class="home-greeting-name">{{ username }}</span>
       </h1>
       <p class="home-greeting-date">{{ today }}</p>
+    </div>
+    <div v-if="notice" class="home-renewal" :class="`home-renewal-${notice.kind}`" role="status">
+      <MdiComponent :mdiValue="mdiAlertCircleOutline" />
+      <p v-if="notice.kind === 'soon'">
+        Votre abonnement arrive à échéance le
+        <strong>{{ formatDay(notice.paidUntil) }}</strong> ({{ dueText(notice.days) }}). Pensez à le
+        renouveler pour garder l'accès à vos dossiers.
+      </p>
+      <p v-else>
+        Votre abonnement a expiré le <strong>{{ formatDay(notice.paidUntil) }}</strong
+        >. L'accès reste ouvert jusqu'au
+        <strong>{{ formatDay(notice.accessEndsOn) }}</strong> inclus : pensez à le renouveler.
+      </p>
     </div>
     <TheWelcome />
 
@@ -79,6 +112,34 @@ const suggestionHref = `mailto:${SUGGESTION_EMAIL}?subject=${encodeURIComponent(
   color: var(--color-text-secondary);
   margin-top: 0.25rem;
   text-transform: capitalize;
+}
+
+.home-renewal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+
+.home-renewal > :first-child {
+  flex-shrink: 0;
+}
+
+/* Fonds translucides : lisibles en jour comme en nuit */
+.home-renewal-soon {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.5);
+}
+
+.home-renewal-grace {
+  background: rgba(185, 28, 28, 0.12);
+  border-color: rgba(185, 28, 28, 0.5);
 }
 
 .home-suggestion {
