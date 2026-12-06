@@ -112,7 +112,12 @@
 
       <RegistrationKeysPanel v-else-if="tab.value === 'cles'" :active="activeTab === 'cles'" />
 
-      <p v-else class="admin-status">À venir.</p>
+      <template v-else-if="tab.value === 'annonces'">
+        <p v-if="loading" class="admin-status">Chargement des comptes…</p>
+        <p v-else-if="error" class="admin-status admin-error" role="alert">{{ error }}</p>
+        <!-- destinataires tirés de la liste des comptes : une suspension les met à jour -->
+        <AnnouncementPanel v-else :users="users" :current-user-id="currentUserId" />
+      </template>
     </div>
 
     <CreateAccountModal v-if="creating" @close="creating = false" @created="onCreated" />
@@ -233,6 +238,7 @@ import BaseModal from '@/components/patients/BaseModal.vue'
 import RegistrationKeysPanel from '@/components/admin/RegistrationKeysPanel.vue'
 import CreateAccountModal from '@/components/admin/CreateAccountModal.vue'
 import ExportAccountModal from '@/components/admin/ExportAccountModal.vue'
+import AnnouncementPanel from '@/components/admin/AnnouncementPanel.vue'
 
 type TabValue = 'comptes' | 'cles' | 'annonces'
 

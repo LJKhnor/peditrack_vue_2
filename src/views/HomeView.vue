@@ -5,6 +5,7 @@ import TheWelcome from '../components/TheWelcome.vue'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
 import AuthService from '@/services/AuthService'
 import { getAccount } from '@/services/AccountService'
+import { EDITOR_EMAIL } from '@/constants/contact'
 import { formatDay, isoDay, renewalNotice, type RenewalNotice } from '@/utils/subscription'
 
 const user = AuthService.getCurrentUser()
@@ -33,7 +34,6 @@ function dueText(days: number) {
   return days === 1 ? 'demain' : `dans ${days} jours`
 }
 
-const SUGGESTION_EMAIL = 'lejeune.joachim.dev@gmail.com'
 const suggestionBody = [
   'Bonjour,',
   '',
@@ -42,7 +42,7 @@ const suggestionBody = [
   '',
   ...(username ? ['', `Compte : ${username}`] : [])
 ].join('\n')
-const suggestionHref = `mailto:${SUGGESTION_EMAIL}?subject=${encodeURIComponent(
+const suggestionHref = `mailto:${EDITOR_EMAIL}?subject=${encodeURIComponent(
   'Suggestion PediMed'
 )}&body=${encodeURIComponent(suggestionBody)}`
 </script>

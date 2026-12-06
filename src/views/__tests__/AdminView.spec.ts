@@ -189,6 +189,17 @@ describe('AdminView', () => {
     expect(visiblePanel(wrapper)).toEqual(['panel-annonces'])
   })
 
+  it('announces to the loaded active accounts, the current one excluded', async () => {
+    vi.mocked(getUsers).mockResolvedValue(USERS)
+    const { wrapper } = await mountAt('/admin?onglet=annonces')
+
+    const panel = wrapper.find('#panel-annonces')
+    expect(panel.find('summary').text()).toContain('1 destinataire ')
+    expect(
+      panel.findAll('.recipient-list li').map((li) => li.find('.recipient-name').text())
+    ).toEqual(['demo1'])
+  })
+
   it('shows an error when the accounts cannot be loaded', async () => {
     vi.mocked(getUsers).mockRejectedValue(new Error('403'))
     const { wrapper } = await mountAt('/admin')
