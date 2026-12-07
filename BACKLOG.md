@@ -2,7 +2,7 @@
 
 Retours clients et idées à traiter, front et back confondus. Une entrée = un besoin.
 
-- Prochain numéro libre : **B-011**
+- Prochain numéro libre : **B-012**
 - Suggestions reçues via l'app (bouton « Envoyer une suggestion ») : **4**
 
 ## Légende
@@ -20,7 +20,8 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
   - `app` : mail envoyé par le bouton « Envoyer une suggestion » de l'accueil (objet « Suggestion
     PediMed », ligne « Compte : … » à la fin du texte) ;
   - `mail` : mail écrit directement ;
-  - `oral` : retour de vive voix (`oral, non identifié` si on ne sait pas qui).
+  - `oral` : retour de vive voix (`oral, non identifié` si on ne sait pas qui) ;
+  - `éditeur` : idée ou constat interne, sans client (`Personnes : 0`).
 - **Ordre de traitement** dans « Prêt » : par priorité, puis par nombre de personnes venues via
   l'app, puis par nombre total de personnes ; à égalité, la plus petite taille d'abord, puis la plus ancienne.
 - **Clients** : désignés par leurs initiales ou un code, jamais par leur nom.
@@ -323,6 +324,42 @@ _Aucune entrée._
   utilisée ; un envoi qui dépasse 10 Mo est refusé avec un message clair ; ouvrir et imprimer un
   document ; le supprimer libère la place ; un autre compte ne voit pas les documents ; sur le
   disque, les fichiers sont illisibles sans la clé.
+
+### B-011 · Carte : repère du domicile de la praticienne à son adresse
+- Type : bug · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 0 (idée de
+  l'éditeur)
+- Demandé par : éditeur (2026-12-07, réflexion)
+- Besoin : le repère « domicile » et les cercles de la zone de chalandise (5 / 10 / 15 km) sont à
+  l'adresse encodée par la praticienne dans Préférences ; au centre de Namur si elle n'a pas
+  d'adresse ou si l'adresse est introuvable ; un changement d'adresse est repris rapidement. Le
+  cadrage de la carte sur tous les points est déjà fait par Leaflet (`fitBounds`), hors sujet.
+- Analyse (état vérifié le 2026-12-07) :
+  - le back géocode bien l'adresse des utilisateurs (`NominatimScheduler`, toutes les 4 h, pour
+    ceux sans coordonnées) dans `user.pointX` / `pointY` ;
+  - le front ne reçoit jamais ce point : `AuthService.ts` lit `pointX` / `pointY` dans
+    `GET /users/{id}/info` à la connexion, mais `UserDto` ne les contient pas (la réponse de
+    connexion `JwtResponse.location` les contient, ignorée) ; `MapView.vue` prend donc toujours le
+    point par défaut `[50.4526514, 4.8884249]`, dans Namur mais pas au centre ;
+  - un changement d'adresse n'est jamais repris : `UserService.updateUser` garde les anciennes
+    coordonnées et le scheduler ne traite que les utilisateurs sans coordonnées (le patient, lui,
+    a `Patient.resetGeolocation`) ;
+  - le point est gardé en localStorage : même corrigé, il ne changerait qu'à la reconnexion ;
+  - choix validé le 2026-12-07 : géocodage tout de suite, en arrière-plan ;
+  - back : `UserDto` expose la position (`pointX` / `pointY`, `null` si pas géocodé) ;
+    `updateUser` efface les coordonnées quand la rue, le code postal ou la localité changent ;
+    géocodage asynchrone de cet utilisateur juste après l'enregistrement (`@Async`, déjà utilisé
+    par `LoginAuditService`), une seule requête Nominatim, sans adresse dans les logs ; le
+    scheduler de 4 h reste le filet de sécurité ;
+  - front : `MapView` lit la position par `getAccount` (`AccountService.ts`) au chargement de la
+    carte, plus par le localStorage ; lecture de `pointX` retirée de `AuthService.ts` ; point par
+    défaut = centre de Namur (constante nommée, coordonnées à vérifier) ; sans position, message
+    sous la carte « Votre adresse n'est pas encore localisée » avec un lien vers Préférences
+    (`/update`) ; après enregistrement de l'adresse dans `EditUserAccountView`, « Votre position
+    sur la carte sera mise à jour dans quelques instants ».
+- Critères d'acceptation : encoder son adresse dans Préférences, le repère domicile et les cercles
+  s'y placent après quelques instants, sans reconnexion ; changer d'adresse, le repère suit ; un
+  compte sans adresse (ou avec une adresse introuvable) a son repère au centre de Namur et voit le
+  message ; en base, les coordonnées sont effacées puis remplies à chaque changement d'adresse.
 
 ## À trier
 
