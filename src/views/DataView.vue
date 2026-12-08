@@ -171,6 +171,7 @@
       :loading="detailLoading"
       :error="detailError"
       @close="modal = null"
+      @care-deleted="onCareDeleted"
     />
 
     <PatientForm
@@ -441,6 +442,27 @@ async function openDetail(id: number) {
     detailError.value = true
   } finally {
     detailLoading.value = false
+  }
+}
+
+// Un soin a été supprimé depuis la fiche : le dossier (dernière fiche, historique) et la liste
+// (dernière visite, alertes) sont recalculés par le backend, on recharge les deux
+async function onCareDeleted(id: number) {
+  const [record, summaries] = await Promise.allSettled([
+    getPatientRecord(id),
+    getPatientSummaries()
+  ])
+  if (record.status === 'fulfilled') {
+    records.value[id] = record.value
+  } else {
+    console.error('Erreur lors du rechargement du dossier patient :', record.reason)
+    delete records.value[id]
+    detailError.value = true
+  }
+  if (summaries.status === 'fulfilled') {
+    patients.value = summaries.value
+  } else {
+    console.error('Erreur lors du rechargement des patients :', summaries.reason)
   }
 }
 

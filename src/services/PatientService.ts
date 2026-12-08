@@ -76,6 +76,8 @@ export interface MedicalFields {
 }
 
 export interface Health extends Partial<MedicalFields> {
+  // id de la fiche (soin) ; null pour la fiche vide d'un patient sans fiche
+  id?: number | null
   careDate?: string | null
   care?: string | null
   usedProducts?: string | null
@@ -153,6 +155,12 @@ export async function getPatientRecord(id: number): Promise<PatientRecord> {
 
 export async function deletePatient(id: number) {
   await apiClient.delete(`/patients/${id}`)
+}
+
+// Suppression logique d'un soin : il disparaît du dossier, de la liste et des statistiques, mais
+// reste en base. 404 si le soin n'est pas (ou plus) une fiche de ce patient
+export async function deleteCare(patientId: number, healthId: number) {
+  await apiClient.delete(`/patients/${patientId}/health/${healthId}`)
 }
 
 export async function updatePatient(id: number, patient: PatientFields) {

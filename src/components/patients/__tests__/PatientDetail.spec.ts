@@ -1,7 +1,12 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import PatientDetail from '../PatientDetail.vue'
-import type { Health, PatientRecord } from '@/services/PatientService'
+import { deleteCare, type Health, type PatientRecord } from '@/services/PatientService'
+
+vi.mock('@/services/PatientService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/PatientService')>()),
+  deleteCare: vi.fn()
+}))
 
 const record = (health: Health): PatientRecord => ({
   patientDto: { id: 1, name: 'Dupont', firstname: 'Élise' },
@@ -30,6 +35,94 @@ const mountDetail = (health: Health) => {
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
+  vi.mocked(deleteCare).mockReset()
+})
+
+describe('PatientDetail, deleting a care', () => {
+  const care: Health = { id: 7, careDate: '2024-03-05T00:00:00Z', care: 'Soin des cors' }
+
+  const mountWithHistory = () => {
+    wrapper = mount(PatientDetail, {
+      props: { record: { ...record(care), healthHistory: [care] } },
+      attachTo: document.body,
+      global: { stubs: { RouterLink: RouterLinkStub } }
+    })
+    return wrapper
+  }
+
+  const button = (label: string) =>
+    [...document.body.querySelectorAll('button')].find(
+      (element) => element.textContent?.trim() === label
+    ) as HTMLButtonElement
+
+  const confirmation = () =>
+    [...document.body.querySelectorAll('[role="dialog"]')].find(
+      (dialog) => dialog.getAttribute('aria-label') === 'Supprimer le soin'
+    )
+
+  it('asks for a confirmation recalling the date and the care', async () => {
+    mountWithHistory()
+    button('Supprimer').click()
+    await flushPromises()
+
+    expect(confirmation()?.textContent).toContain('05/03/2024')
+    expect(confirmation()?.textContent).toContain('« Soin des cors »')
+    expect(deleteCare).not.toHaveBeenCalled()
+  })
+
+  it('deletes the care once confirmed and lets the parent reload the record', async () => {
+    vi.mocked(deleteCare).mockResolvedValue()
+    const detail = mountWithHistory()
+    button('Supprimer').click()
+    await flushPromises()
+
+    const confirm = confirmation()?.querySelector('.btn-danger') as HTMLButtonElement
+    confirm.click()
+    await flushPromises()
+
+    expect(deleteCare).toHaveBeenCalledWith(1, 7)
+    expect(detail.emitted('careDeleted')).toEqual([[1]])
+    expect(confirmation()).toBeUndefined()
+  })
+
+  it('keeps the confirmation open with a message when the deletion fails', async () => {
+    vi.mocked(deleteCare).mockRejectedValue(new Error('Network Error'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const detail = mountWithHistory()
+    button('Supprimer').click()
+    await flushPromises()
+    ;(confirmation()?.querySelector('.btn-danger') as HTMLButtonElement).click()
+    await flushPromises()
+
+    expect(confirmation()?.textContent).toContain('La suppression a échoué')
+    expect(detail.emitted('careDeleted')).toBeUndefined()
+  })
+
+  it('reloads the record when the care was already deleted (404)', async () => {
+    vi.mocked(deleteCare).mockRejectedValue({ response: { status: 404 } })
+    const detail = mountWithHistory()
+    button('Supprimer').click()
+    await flushPromises()
+    ;(confirmation()?.querySelector('.btn-danger') as HTMLButtonElement).click()
+    await flushPromises()
+
+    expect(detail.emitted('careDeleted')).toEqual([[1]])
+  })
+
+  it('closes only the confirmation on Escape, not the record', async () => {
+    const detail = mountWithHistory()
+    button('Supprimer').click()
+    await flushPromises()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(confirmation()).toBeUndefined()
+    expect(detail.emitted('close')).toBeUndefined()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(detail.emitted('close')).toHaveLength(1)
+  })
 })
 
 describe('PatientDetail', () => {

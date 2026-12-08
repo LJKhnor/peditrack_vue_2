@@ -5,7 +5,11 @@
     <p v-if="entries.length === 0" class="timeline-empty">Aucun soin enregistré.</p>
 
     <ol v-else class="timeline">
-      <li v-for="(entry, index) in entries" :key="index" class="timeline-item">
+      <li
+        v-for="(entry, index) in entries"
+        :key="entry.id ?? `index-${index}`"
+        class="timeline-item"
+      >
         <span class="timeline-dot" aria-hidden="true"></span>
         <details class="timeline-content">
           <summary>
@@ -22,6 +26,17 @@
             <dt>Conseils donnés</dt>
             <dd>{{ displayContent(entry.advice) }}</dd>
           </dl>
+          <!-- Actions dans le détail déplié, pas dans le <summary> (un bouton dans un summary
+               ouvrirait / fermerait le soin au clic) -->
+          <div v-if="deletable && entry.id != null" class="timeline-actions">
+            <button
+              type="button"
+              class="timeline-btn timeline-btn-danger"
+              @click="emit('delete', entry)"
+            >
+              Supprimer
+            </button>
+          </div>
         </details>
       </li>
     </ol>
@@ -32,6 +47,8 @@
 import { computed } from 'vue'
 
 export interface CareEntry {
+  // id de la fiche : sans id, le soin ne peut pas être supprimé
+  id?: number | null
   careDate?: string | number | null
   care?: string | null
   usedProducts?: string | null
@@ -40,7 +57,10 @@ export interface CareEntry {
   advice?: string | null
 }
 
-const props = defineProps<{ history: CareEntry[] }>()
+// deletable : affiche « Supprimer » sur chaque soin (la confirmation est faite par le parent)
+const props = defineProps<{ history: CareEntry[]; deletable?: boolean }>()
+
+const emit = defineEmits<{ delete: [entry: CareEntry] }>()
 
 function toTime(value: CareEntry['careDate']): number {
   if (value == null || value === '') return NaN
@@ -164,6 +184,31 @@ h3 {
   color: var(--color-text);
 }
 
+.timeline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.timeline-btn {
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.timeline-btn-danger:hover {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
 @media (max-width: 767px) {
   .timeline-details {
     grid-template-columns: 1fr;
@@ -171,6 +216,11 @@ h3 {
 
   .timeline-details dd {
     margin-bottom: 0.375rem;
+  }
+
+  /* cible tactile confortable */
+  .timeline-btn {
+    padding: 0.5rem 1rem;
   }
 }
 </style>

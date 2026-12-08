@@ -1,0 +1,43 @@
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import CareTimeline, { type CareEntry } from '../CareTimeline.vue'
+
+const history: CareEntry[] = [
+  { id: 1, careDate: '2024-01-10T00:00:00Z', care: 'Coupe des ongles' },
+  { id: 2, careDate: '2024-03-05T00:00:00Z', care: 'Soin des cors' },
+  // fiche créée avec le patient : ni date ni soin, absente de l'historique
+  { id: 3, careDate: null, care: null }
+]
+
+describe('CareTimeline', () => {
+  it('lists the cares most recent first, without the empty creation record', () => {
+    const wrapper = mount(CareTimeline, { props: { history } })
+    const cares = wrapper.findAll('.timeline-care').map((care) => care.text())
+    expect(cares).toEqual(['Soin des cors', 'Coupe des ongles'])
+  })
+
+  it('shows no delete button unless deletable', () => {
+    const wrapper = mount(CareTimeline, { props: { history } })
+    expect(wrapper.find('.timeline-btn-danger').exists()).toBe(false)
+  })
+
+  it('emits the care to delete, without deleting it itself', async () => {
+    const wrapper = mount(CareTimeline, { props: { history, deletable: true } })
+    const buttons = wrapper.findAll('.timeline-btn-danger')
+    expect(buttons).toHaveLength(2)
+
+    await buttons[0].trigger('click')
+
+    expect(wrapper.emitted('delete')).toEqual([[history[1]]])
+  })
+
+  it('offers no delete button on a care without id', () => {
+    const wrapper = mount(CareTimeline, {
+      props: {
+        history: [{ careDate: '2024-01-10T00:00:00Z', care: 'Ancien soin' }],
+        deletable: true
+      }
+    })
+    expect(wrapper.find('.timeline-btn-danger').exists()).toBe(false)
+  })
+})

@@ -63,7 +63,12 @@
               <span class="health-value">{{ field.value }}</span>
             </div>
           </div>
-          <CareTimeline class="health-timeline" :history="careHistory" />
+          <CareTimeline
+            class="health-timeline"
+            :history="careHistory"
+            deletable
+            @delete="askDeleteCare"
+          />
         </div>
         <div v-else class="detail-empty">Aucune donnée de santé disponible pour ce patient.</div>
       </div>
@@ -98,6 +103,32 @@
       <button type="button" class="btn" @click="emit('close')">Fermer</button>
     </template>
   </BaseModal>
+
+  <!-- Confirmation par-dessus la fiche (Échap ne ferme que celle-ci, voir BaseModal) -->
+  <BaseModal v-if="careToDelete" title="Supprimer le soin" @close="closeDeleteCare">
+    <p v-if="deleteCareError" class="delete-care-error" role="alert">{{ deleteCareError }}</p>
+    <p>
+      Supprimer le soin du <strong>{{ careDateLabel(careToDelete) }}</strong>
+      <template v-if="careToDelete.care"> (« {{ careToDelete.care }} »)</template> ?
+    </p>
+    <p class="delete-care-note">
+      Il n'apparaîtra plus dans le dossier, la liste des patients ni les statistiques ; il reste
+      conservé en base, comme l'exige l'obligation légale de conservation.
+    </p>
+    <template #footer>
+      <button type="button" class="cancel-btn" :disabled="deletingCare" @click="closeDeleteCare">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        :disabled="deletingCare"
+        @click="confirmDeleteCare"
+      >
+        {{ deletingCare ? 'Suppression…' : 'Supprimer' }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
@@ -106,8 +137,9 @@ import { RouterLink } from 'vue-router'
 import { mdiPlus } from '@mdi/js'
 import BaseModal from './BaseModal.vue'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
-import CareTimeline from '@/components/CareTimeline.vue'
-import type { PatientRecord } from '@/services/PatientService'
+import CareTimeline, { type CareEntry } from '@/components/CareTimeline.vue'
+import { deleteCare, type PatientRecord } from '@/services/PatientService'
+import { errorStatus } from '@/services/apiError'
 import { OTHER_OPTION } from '@/constants/patientOptions'
 import {
   computeAge,
@@ -120,7 +152,8 @@ import {
 
 const props = defineProps<{ record: PatientRecord | null; loading?: boolean; error?: boolean }>()
 
-const emit = defineEmits<{ close: [] }>()
+// careDeleted : un soin a été supprimé, le parent recharge le dossier et la liste
+const emit = defineEmits<{ close: []; careDeleted: [patientId: number] }>()
 
 const tabs = [
   { value: 'medical', label: 'Dossier médical' },
@@ -148,6 +181,48 @@ const careHistory = computed(() => {
   if (Array.isArray(record.healthHistory)) return record.healthHistory
   return record.healthDto ? [record.healthDto] : []
 })
+
+// ── Suppression d'un soin de l'historique ──
+const careToDelete = ref<CareEntry | null>(null)
+const deletingCare = ref(false)
+const deleteCareError = ref('')
+
+function askDeleteCare(entry: CareEntry) {
+  deleteCareError.value = ''
+  careToDelete.value = entry
+}
+
+function closeDeleteCare() {
+  if (!deletingCare.value) careToDelete.value = null
+}
+
+function careDateLabel(entry: CareEntry) {
+  return formatDate(entry.careDate, 'date inconnue')
+}
+
+async function confirmDeleteCare() {
+  const entry = careToDelete.value
+  const patientId = patient.value?.id
+  if (entry?.id == null || patientId == null) return
+  deletingCare.value = true
+  deleteCareError.value = ''
+  try {
+    await deleteCare(patientId, entry.id)
+    careToDelete.value = null
+    emit('careDeleted', patientId)
+  } catch (error) {
+    if (errorStatus(error) === 404) {
+      // déjà supprimé (autre onglet, autre appareil) : on recharge le dossier
+      careToDelete.value = null
+      emit('careDeleted', patientId)
+    } else {
+      console.error('Erreur lors de la suppression du soin :', error)
+      deleteCareError.value = 'La suppression a échoué. Vérifiez votre connexion et réessayez.'
+    }
+  } finally {
+    deletingCare.value = false
+  }
+}
 
 function displayContent(value: string | null | undefined, fallback = '—') {
   return value == null || value === '' ? fallback : value
@@ -354,6 +429,47 @@ const contactFields = computed(() => {
 .header-btn .mdi-component {
   width: 18px;
   height: 18px;
+}
+
+.delete-care-error {
+  color: #dc2626;
+  margin-bottom: 0.75rem;
+}
+
+.delete-care-note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.cancel-btn {
+  padding: 0.45rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  color: var(--color-theme);
+  border-color: var(--color-theme);
+}
+
+.btn-danger {
+  background: #dc2626;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.25);
+}
+
+.cancel-btn:disabled,
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .detail-empty {

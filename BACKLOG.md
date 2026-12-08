@@ -44,10 +44,6 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
 
 ## En cours
 
-_Aucune entrée._
-
-## Prêt (dans l'ordre de traitement)
-
 ### B-010 · Modifier ou supprimer un soin passé depuis l'historique
 - Type : amélioration · Priorité : P1 · Taille : L · Zone : front + back · Personnes : 1 (dont 0
   via l'app)
@@ -83,7 +79,30 @@ _Aucune entrée._
 - Critères d'acceptation : corriger un soin ancien, la timeline montre la correction et « modifié
   le … », aucun soin n'est ajouté ; corriger le dernier soin, les alertes de la liste suivent ;
   supprimer un soin, il disparaît de la fiche, de la liste, des statistiques et de l'export mais
-  reste en base ; un autre compte ne peut ni modifier ni supprimer ce soin (`404`).
+  reste en base ; un autre compte ne peut ni modifier ni supprimer ce soin (`403` via son
+  patient, `404` via un autre patient).
+- Découpage en jalons (validé le 2026-12-08) :
+  1. **Supprimer un soin** (développé le 2026-12-08, en attente de validation) — back : `id` dans
+     `HealthDto`, migration `V1_24` (`health.deleted_at`), `@Where` sur `Health` mais pas de
+     `@SQLDelete` (Hibernate effacerait les choix multiples liés) : `HealthService.softDelete` ;
+     `DELETE /patients/{id}/health/{healthId}` (`204` ; `404` si autre patient, inexistant ou déjà
+     supprimé ; `403` si le patient est à un autre compte, comme les autres routes patient) ; filtre
+     explicite dans `findCareRecordsByUserId` ; tests d'intégration sur fiche, historique,
+     `/patients/summary`, statistiques et export ; front : `deleteCare` (`PatientService.ts`),
+     bouton « Supprimer » dans le détail déplié d'un soin de `CareTimeline`, confirmation
+     `BaseModal` par-dessus la fiche (date et soin ; Échap ne ferme que la confirmation), fiche et
+     liste rechargées. Cas limites : la fiche sans date créée avec le patient n'est pas dans la
+     timeline, donc pas supprimable ; supprimer le dernier soin fait du précédent la référence
+     (alertes, « Encoder le soin ») ;
+  2. **Modifier un soin** — back : migration `updated_at` (`updatedAt` dans `HealthDto`),
+     `PUT /patients/{id}/health/{healthId}` avec la validation de la création (code partagé),
+     mêmes `404` / `403` ; front : « Modifier » dans la timeline vers
+     `/patient?mode=modification&patientId=…&healthId=…`, `EditPatientRecord` en mode
+     modification (pré-rempli avec ce soin, date gardée, informations personnelles masquées, titre
+     « Modifier le soin du … », `PUT`), mention « modifié le … ». À valider : retour après
+     enregistrement (proposé : Données, fiche du patient rouverte).
+
+## Prêt (dans l'ordre de traitement)
 
 ### B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus »
 - Type : amélioration · Priorité : P2 · Taille : S · Zone : front · Personnes : 1 (dont 1 via l'app)
@@ -149,7 +168,8 @@ _Aucune entrée._
     plus (`PatientRecordDto`) ;
   - front : type `Health` (`PatientService.ts`), zone de texte sur plusieurs lignes dans l'onglet,
     ajout à `CARE_FIELDS` (`src/utils/patient.ts`) pour que `toNewCareForm` le laisse vide,
-    affichage dans `PatientDetail` et `CareTimeline`.
+    affichage dans `PatientDetail` et `CareTimeline` ;
+  - modifiable aussi par la modification d'un soin (`PUT /patients/{id}/health/{healthId}`, B-010).
 - Critères d'acceptation : encoder un soin avec une remarque, elle s'affiche dans la fiche et dans
   l'historique des soins ; le soin suivant s'ouvre avec la remarque vide ; un ancien soin sans
   remarque s'affiche normalement ; en base, la colonne est chiffrée.
@@ -226,6 +246,8 @@ _Aucune entrée._
   - **Fonds des 4 vues** : contours de pieds en SVG dessinés pour l'app (le pied droit est le
     miroir du gauche), aucune image reprise ailleurs, aucune librairie ajoutée. Si la cliente
     utilise déjà un schéma papier, il peut servir de modèle.
+  - **Modification d'un soin passé** (B-010) : le dessin se modifie aussi par
+    `PUT /patients/{id}/health/{healthId}` et par l'onglet en mode modification.
   - **Découpage en jalons** : 1) stockage back + onglet de dessin à main levée (Crayon, Gomme,
     Annuler, Effacer) avec reprise du soin précédent ; 2) annotations texte ; 3) affichage en
     lecture dans la fiche patient.

@@ -206,6 +206,11 @@ describe('toNewCareForm', () => {
     })
   })
 
+  it('does not take the id of the last record: the care to encode is a new one', () => {
+    const form = toNewCareForm(patient(), { ...lastHealth, id: 42 }, new Date(2026, 10, 3))
+    expect(form.id).toBe(1)
+  })
+
   it('works for a patient without health record', () => {
     expect(toNewCareForm(patient(), null, new Date(2026, 10, 3))).toMatchObject({
       name: 'Dupont',

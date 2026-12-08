@@ -93,15 +93,17 @@ export function toesSummary(health: Partial<Health>, side: FootSide): string | n
 const CARE_FIELDS = ['care', 'usedProducts', 'usedTools', 'possibleWounds', 'advice'] as const
 
 // Formulaire « Encoder le soin » : informations personnelles et médicales reprises de la dernière
-// fiche, soins prodigués vides et soin daté du jour
+// fiche (sans son id : c'est un nouveau soin), soins prodigués vides et soin daté du jour
 export function toNewCareForm(
   patient: Patient,
   lastHealth: Health | null | undefined,
   today = new Date()
 ): Record<string, unknown> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _healthId, ...medical } = lastHealth ?? {}
   return {
     ...patient,
-    ...lastHealth,
+    ...medical,
     ...Object.fromEntries(CARE_FIELDS.map((key) => [key, ''])),
     birthdate: toInputDate(patient.birthdate),
     date: toInputDate(today)

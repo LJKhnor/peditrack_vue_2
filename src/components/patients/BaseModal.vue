@@ -31,6 +31,12 @@
   </Teleport>
 </template>
 
+<script lang="ts">
+// Modales ouvertes, la plus récente en dernier : une confirmation ouverte par-dessus une fiche
+// (ex. « Supprimer le soin » dans PatientDetail) est seule fermée par Échap
+const openModals: symbol[] = []
+</script>
+
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 
@@ -41,12 +47,20 @@ withDefaults(defineProps<{ title?: string; size?: 'medium' | 'large' }>(), {
 
 const emit = defineEmits<{ close: [] }>()
 
+const self = Symbol('modal')
+
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') emit('close')
+  if (event.key === 'Escape' && openModals[openModals.length - 1] === self) emit('close')
 }
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onUnmounted(() => document.removeEventListener('keydown', onKeydown))
+onMounted(() => {
+  openModals.push(self)
+  document.addEventListener('keydown', onKeydown)
+})
+onUnmounted(() => {
+  openModals.splice(openModals.indexOf(self), 1)
+  document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <style scoped>
