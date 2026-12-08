@@ -66,6 +66,8 @@
           <CareTimeline
             class="health-timeline"
             :history="careHistory"
+            :patient-id="patient?.id"
+            editable
             deletable
             @delete="askDeleteCare"
           />

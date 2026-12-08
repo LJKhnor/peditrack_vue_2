@@ -100,7 +100,7 @@ export function toNewCareForm(
   today = new Date()
 ): Record<string, unknown> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id: _healthId, ...medical } = lastHealth ?? {}
+  const { id: _healthId, updatedAt: _updatedAt, ...medical } = lastHealth ?? {}
   return {
     ...patient,
     ...medical,
@@ -108,6 +108,15 @@ export function toNewCareForm(
     birthdate: toInputDate(patient.birthdate),
     date: toInputDate(today)
   }
+}
+
+// Formulaire « Modifier le soin » : ce soin tel qu'il a été enregistré (informations médicales,
+// examen des pieds, soins prodigués), avec sa date ; sans les informations personnelles, qui ont
+// leur propre « Modifier », ni l'id et les dates gérées par l'API
+export function toEditCareForm(health: Health): Record<string, unknown> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _id, updatedAt: _updatedAt, careDate, ...fields } = health
+  return { ...fields, date: toInputDate(careDate) }
 }
 
 // Champs date de la fiche : seuls ceux-ci sont convertis en Date avant l'envoi. Un champ texte

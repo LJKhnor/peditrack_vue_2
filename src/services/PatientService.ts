@@ -78,6 +78,8 @@ export interface MedicalFields {
 export interface Health extends Partial<MedicalFields> {
   // id de la fiche (soin) ; null pour la fiche vide d'un patient sans fiche
   id?: number | null
+  // dernière modification du soin, null s'il n'a jamais été modifié
+  updatedAt?: string | null
   careDate?: string | null
   care?: string | null
   usedProducts?: string | null
@@ -161,6 +163,18 @@ export async function deletePatient(id: number) {
 // reste en base. 404 si le soin n'est pas (ou plus) une fiche de ce patient
 export async function deleteCare(patientId: number, healthId: number) {
   await apiClient.delete(`/patients/${patientId}/health/${healthId}`)
+}
+
+// Modification de tout un soin (informations médicales, examen des pieds, soins prodigués), sans
+// en créer un nouveau. Corps : toCarePayload(toEditCareForm(…)). 404 si le soin n'est pas (ou
+// plus) une fiche de ce patient, 400 si une valeur est refusée
+export async function updateCare(
+  patientId: number,
+  healthId: number,
+  payload: Record<string, unknown>
+): Promise<Health> {
+  const response = await apiClient.put<Health>(`/patients/${patientId}/health/${healthId}`, payload)
+  return response.data
 }
 
 export async function updatePatient(id: number, patient: PatientFields) {

@@ -29,12 +29,12 @@ import { computed } from 'vue'
 
 export default {
   props: {
-    activeTab: String
-  },
-  emits: ['update:activeTab'],
-  data() {
-    return {
-      tabs: [
+    activeTab: String,
+    // onglets affichés ; par défaut ceux de la fiche patient complète (« Modifier le soin » n'a pas
+    // les informations personnelles)
+    tabs: {
+      type: Array,
+      default: () => [
         { name: 'Informations personnelles', value: 'personal' },
         { name: 'Informations médicales', value: 'medical' },
         { name: 'Examen des pieds', value: 'type' },
@@ -42,6 +42,7 @@ export default {
       ]
     }
   },
+  emits: ['update:activeTab'],
   computed: {
     activeIndex() {
       return this.tabs.findIndex((tab) => tab.value === this.activeTab)
@@ -81,7 +82,10 @@ export default {
   cursor: pointer;
   font-size: 0.875rem;
   color: var(--color-text-secondary);
-  transition: color 0.2s, background 0.2s, border-color 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .tabs button:hover {

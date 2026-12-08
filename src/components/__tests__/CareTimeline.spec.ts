@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, RouterLinkStub } from '@vue/test-utils'
 import CareTimeline, { type CareEntry } from '../CareTimeline.vue'
 
 const history: CareEntry[] = [
@@ -39,5 +39,46 @@ describe('CareTimeline', () => {
       }
     })
     expect(wrapper.find('.timeline-btn-danger').exists()).toBe(false)
+  })
+
+  it('links each care to its modification form', () => {
+    const wrapper = mount(CareTimeline, {
+      props: { history, editable: true, patientId: 9 },
+      global: { stubs: { RouterLink: RouterLinkStub } }
+    })
+    const links = wrapper.findAllComponents(RouterLinkStub)
+    expect(links).toHaveLength(2)
+    expect(links[0].text()).toBe('Modifier')
+    expect(links[0].props('to')).toEqual({
+      name: 'patient',
+      query: { mode: 'modification', patientId: '9', healthId: '2' }
+    })
+  })
+
+  it('offers no modification without patient', () => {
+    const wrapper = mount(CareTimeline, {
+      props: { history, editable: true },
+      global: { stubs: { RouterLink: RouterLinkStub } }
+    })
+    expect(wrapper.findAllComponents(RouterLinkStub)).toHaveLength(0)
+  })
+
+  it('mentions when a care was modified', () => {
+    const wrapper = mount(CareTimeline, {
+      props: {
+        history: [
+          {
+            id: 1,
+            careDate: '2024-01-10T00:00:00Z',
+            care: 'Coupe',
+            updatedAt: '2026-12-08T10:00:00Z'
+          },
+          { id: 2, careDate: '2024-03-05T00:00:00Z', care: 'Cors', updatedAt: null }
+        ]
+      }
+    })
+    const updated = wrapper.findAll('.timeline-updated')
+    expect(updated).toHaveLength(1)
+    expect(updated[0].text()).toBe('modifié le 08/12/2026')
   })
 })

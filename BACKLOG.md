@@ -82,7 +82,7 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
   reste en base ; un autre compte ne peut ni modifier ni supprimer ce soin (`403` via son
   patient, `404` via un autre patient).
 - Découpage en jalons (validé le 2026-12-08) :
-  1. **Supprimer un soin** (développé le 2026-12-08, en attente de validation) — back : `id` dans
+  1. **Supprimer un soin** (validé le 2026-12-08) — back : `id` dans
      `HealthDto`, migration `V1_24` (`health.deleted_at`), `@Where` sur `Health` mais pas de
      `@SQLDelete` (Hibernate effacerait les choix multiples liés) : `HealthService.softDelete` ;
      `DELETE /patients/{id}/health/{healthId}` (`204` ; `404` si autre patient, inexistant ou déjà
@@ -94,13 +94,16 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
      liste rechargées. Cas limites : la fiche sans date créée avec le patient n'est pas dans la
      timeline, donc pas supprimable ; supprimer le dernier soin fait du précédent la référence
      (alertes, « Encoder le soin ») ;
-  2. **Modifier un soin** — back : migration `updated_at` (`updatedAt` dans `HealthDto`),
-     `PUT /patients/{id}/health/{healthId}` avec la validation de la création (code partagé),
-     mêmes `404` / `403` ; front : « Modifier » dans la timeline vers
-     `/patient?mode=modification&patientId=…&healthId=…`, `EditPatientRecord` en mode
-     modification (pré-rempli avec ce soin, date gardée, informations personnelles masquées, titre
-     « Modifier le soin du … », `PUT`), mention « modifié le … ». À valider : retour après
-     enregistrement (proposé : Données, fiche du patient rouverte).
+  2. **Modifier un soin** (développé le 2026-12-08, en attente de validation) — back : migration
+     `V1_25` (`health.updated_at`, `updatedAt` dans `HealthDto`),
+     `PUT /patients/{id}/health/{healthId}` avec les règles de la création (`HealthService.applyBody`
+     partagé ; tout le soin est remplacé, une précision « Autres » ou un emplacement sans objet est
+     effacé, la date est gardée si elle n'est pas envoyée), mêmes `404` / `403`, `400` sans rien
+     écrire ; front : « Modifier » dans la timeline vers
+     `/patient?mode=modification&patientId=…&healthId=…`, nouveau composant `EditCareRecord`
+     (pré-rempli avec ce soin, date modifiable, onglets médical / examen / soins prodigués, ouvert
+     sur les soins prodigués, titre « Modifier le soin du … », `PUT`), mention « modifié le … ».
+     Retour après enregistrement (choix par défaut) : Données, fiche du patient rouverte.
 
 ## Prêt (dans l'ordre de traitement)
 

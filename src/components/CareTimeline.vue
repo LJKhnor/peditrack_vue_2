@@ -15,6 +15,9 @@
           <summary>
             <span class="timeline-date">{{ formatDate(entry.careDate) }}</span>
             <span class="timeline-care">{{ displayContent(entry.care, 'Soin non précisé') }}</span>
+            <span v-if="entry.updatedAt" class="timeline-updated">
+              modifié le {{ formatShortDate(entry.updatedAt) }}
+            </span>
           </summary>
           <dl class="timeline-details">
             <dt>Produits utilisés</dt>
@@ -28,8 +31,12 @@
           </dl>
           <!-- Actions dans le détail déplié, pas dans le <summary> (un bouton dans un summary
                ouvrirait / fermerait le soin au clic) -->
-          <div v-if="deletable && entry.id != null" class="timeline-actions">
+          <div v-if="entry.id != null && (canEdit || deletable)" class="timeline-actions">
+            <RouterLink v-if="canEdit" :to="editRoute(entry.id)" class="timeline-btn">
+              Modifier
+            </RouterLink>
             <button
+              v-if="deletable"
               type="button"
               class="timeline-btn timeline-btn-danger"
               @click="emit('delete', entry)"
@@ -45,10 +52,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { formatDate as formatShortDate } from '@/utils/patient'
 
 export interface CareEntry {
-  // id de la fiche : sans id, le soin ne peut pas être supprimé
+  // id de la fiche : sans id, le soin ne peut être ni modifié ni supprimé
   id?: number | null
+  // dernière modification du soin (mention « modifié le … »)
+  updatedAt?: string | null
   careDate?: string | number | null
   care?: string | null
   usedProducts?: string | null
@@ -58,9 +69,24 @@ export interface CareEntry {
 }
 
 // deletable : affiche « Supprimer » sur chaque soin (la confirmation est faite par le parent)
-const props = defineProps<{ history: CareEntry[]; deletable?: boolean }>()
+// editable + patientId : affiche « Modifier », qui ouvre « Modifier le soin » sur la page Patients
+const props = defineProps<{
+  history: CareEntry[]
+  deletable?: boolean
+  editable?: boolean
+  patientId?: number | null
+}>()
 
 const emit = defineEmits<{ delete: [entry: CareEntry] }>()
+
+const canEdit = computed(() => props.editable && props.patientId != null)
+
+function editRoute(healthId: number) {
+  return {
+    name: 'patient',
+    query: { mode: 'modification', patientId: String(props.patientId), healthId: String(healthId) }
+  }
+}
 
 function toTime(value: CareEntry['careDate']): number {
   if (value == null || value === '') return NaN
@@ -184,6 +210,13 @@ h3 {
   color: var(--color-text);
 }
 
+.timeline-updated {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
 .timeline-actions {
   display: flex;
   justify-content: flex-end;
@@ -192,6 +225,9 @@ h3 {
 }
 
 .timeline-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   padding: 0.3rem 0.75rem;
   border-radius: 6px;
   border: 1px solid var(--color-border);
@@ -202,6 +238,11 @@ h3 {
   transition:
     color 0.2s,
     border-color 0.2s;
+}
+
+.timeline-btn:hover {
+  color: var(--color-theme);
+  border-color: var(--color-theme);
 }
 
 .timeline-btn-danger:hover {

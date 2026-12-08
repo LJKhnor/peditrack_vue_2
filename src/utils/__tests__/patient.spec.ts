@@ -6,6 +6,7 @@ import {
   matchesSearch,
   patientAlerts,
   toCarePayload,
+  toEditCareForm,
   toesSummary,
   toInputDate,
   toNewCareForm
@@ -164,6 +165,31 @@ describe('toCarePayload', () => {
   })
 })
 
+describe('toEditCareForm', () => {
+  it('fills the form with this care, its date included', () => {
+    const form = toEditCareForm({
+      id: 7,
+      updatedAt: '2026-12-01T10:00:00Z',
+      careDate: '2024-03-05T00:00:00Z',
+      care: 'Soin des cors',
+      advice: 'Chaussures larges',
+      remarkTypes: ['Cors'],
+      diabeteType: 2
+    })
+    expect(form).toEqual({
+      care: 'Soin des cors',
+      advice: 'Chaussures larges',
+      remarkTypes: ['Cors'],
+      diabeteType: 2,
+      date: toInputDate('2024-03-05T00:00:00Z')
+    })
+  })
+
+  it('leaves the date empty for a care without date', () => {
+    expect(toEditCareForm({ id: 7, careDate: null }).date).toBeNull()
+  })
+})
+
 describe('toNewCareForm', () => {
   const lastHealth = {
     diabeteType: 2,
@@ -207,8 +233,13 @@ describe('toNewCareForm', () => {
   })
 
   it('does not take the id of the last record: the care to encode is a new one', () => {
-    const form = toNewCareForm(patient(), { ...lastHealth, id: 42 }, new Date(2026, 10, 3))
+    const form = toNewCareForm(
+      patient(),
+      { ...lastHealth, id: 42, updatedAt: '2026-12-01T10:00:00Z' },
+      new Date(2026, 10, 3)
+    )
     expect(form.id).toBe(1)
+    expect(form).not.toHaveProperty('updatedAt')
   })
 
   it('works for a patient without health record', () => {

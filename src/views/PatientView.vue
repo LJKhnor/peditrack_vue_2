@@ -1,7 +1,14 @@
 <template>
   <div class="patient">
     <h1>Patients</h1>
-    <div class="btn-control" v-show="!isNewPatient && !isEditPatient">
+    <template v-if="editedCare">
+      <RouterLink :to="editedCare.backRoute" class="back-btn">
+        <MdiComponent v-bind:mdiValue="pathArrowLeft" />
+        Retour
+      </RouterLink>
+      <EditCareRecord :patientId="editedCare.patientId" :healthId="editedCare.healthId" />
+    </template>
+    <div class="btn-control" v-show="!isNewPatient && !isEditPatient && !editedCare">
       <button class="btn" @click="onCreatePatient">Nouveau patient</button>
       <button class="btn" @click="onEditPatient">Encoder le soin</button>
     </div>
@@ -24,22 +31,34 @@
 </template>
 
 <script>
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import NewPatientRecord from '@/components/NewPatientRecord.vue'
 import EditPatientRecord from '@/components/EditPatientRecord.vue'
+import EditCareRecord from '@/components/EditCareRecord.vue'
 import MdiComponent from '@/components/icons/MdiComponent.vue'
 import { mdiArrowLeft } from '@mdi/js'
 export default {
   name: 'PatientVue',
-  components: { NewPatientRecord, EditPatientRecord, MdiComponent },
+  components: { NewPatientRecord, EditPatientRecord, EditCareRecord, MdiComponent, RouterLink },
   setup() {
     // /patient?mode=creation ouvre directement le formulaire de création (ex. depuis Données)
     // /patient?mode=soin&patientId=… ouvre « Encoder le soin » avec ce patient sélectionné
+    // /patient?mode=modification&patientId=…&healthId=… ouvre « Modifier le soin » (historique
+    // de la fiche patient) ; Retour et l'enregistrement ramènent à Données, fiche rouverte
     const route = useRoute()
     let isNewPatient = ref(route.query.mode === 'creation')
     let isEditPatient = ref(route.query.mode === 'soin')
     const initialPatientId = Number(route.query.patientId) || null
+    const editedCare = computed(() => {
+      const healthId = Number(route.query.healthId) || null
+      if (route.query.mode !== 'modification' || !initialPatientId || !healthId) return null
+      return {
+        patientId: initialPatientId,
+        healthId,
+        backRoute: { name: 'data', query: { patientId: String(initialPatientId) } }
+      }
+    })
     let currentPatientData = ref(null) // Contient les données du patient à éditer
     let pathArrowLeft = mdiArrowLeft
     function onCreatePatient() {
@@ -64,6 +83,7 @@ export default {
       isNewPatient,
       isEditPatient,
       initialPatientId,
+      editedCare,
       pathArrowLeft,
       currentPatientData,
       onCreatePatient,
@@ -109,6 +129,7 @@ h1 {
   padding: 0.375rem 0.75rem;
   cursor: pointer;
   margin-bottom: 1.25rem;
+  text-decoration: none;
   transition:
     color 0.2s,
     border-color 0.2s;

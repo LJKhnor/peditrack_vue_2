@@ -208,7 +208,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BaseModal from '@/components/patients/BaseModal.vue'
 import PatientDetail from '@/components/patients/PatientDetail.vue'
 import PatientForm from '@/components/patients/PatientForm.vue'
@@ -267,6 +267,9 @@ const COLUMNS: { label: string; sort?: SortKey }[] = [
   { label: 'Actions' }
 ]
 
+const route = useRoute()
+const router = useRouter()
+
 const patients = ref<PatientSummary[]>([])
 // Dossiers complets déjà ouverts dans la fiche patient
 const records = ref<Record<number, PatientRecord>>({})
@@ -291,6 +294,7 @@ const menu = ref<{ id: number; style: Record<string, string> } | null>(null)
 
 onMounted(() => {
   loadPatients()
+  openDetailFromQuery()
   document.addEventListener('click', closeMenu)
   document.addEventListener('keydown', onKeydown)
   // capture : ferme aussi le menu quand on fait défiler le cadre du tableau
@@ -324,6 +328,15 @@ function toggleMenu(id: number, event: MouseEvent) {
 
 function closeMenu() {
   menu.value = null
+}
+
+// /data?patientId=… rouvre la fiche de ce patient (retour de « Modifier le soin ») ; le paramètre
+// est retiré de l'URL pour qu'un rechargement de la page ne la rouvre pas
+function openDetailFromQuery() {
+  const id = Number(route.query.patientId)
+  if (!id) return
+  openDetail(id)
+  router.replace({ query: {} })
 }
 
 function onKeydown(event: KeyboardEvent) {
