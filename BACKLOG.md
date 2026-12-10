@@ -2,8 +2,8 @@
 
 Retours clients et idées à traiter, front et back confondus. Une entrée = un besoin.
 
-- Prochain numéro libre : **B-012**
-- Suggestions reçues via l'app (bouton « Envoyer une suggestion ») : **4**
+- Prochain numéro libre : **B-013**
+- Suggestions reçues via l'app (bouton « Envoyer une suggestion ») : **5**
 
 ## Légende
 
@@ -44,66 +44,7 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
 
 ## En cours
 
-### B-010 · Modifier ou supprimer un soin passé depuis l'historique
-- Type : amélioration · Priorité : P1 · Taille : L · Zone : front + back · Personnes : 1 (dont 0
-  via l'app)
-- Demandé par : oral, non identifié (2026-12-06)
-- Besoin : corriger ou supprimer un soin déjà enregistré, depuis l'historique des soins de la fiche
-  patient (timeline). Aujourd'hui une erreur de saisie ne peut pas être corrigée.
-- Retour du client : « la possibilité de modifier ou supprimer un ancien soin, via la timeline par
-  exemple »
-- Analyse : le back ne sait que créer une fiche santé (`POST /patients/{id}/health`), sans `PUT`
-  ni `DELETE`, et `HealthDto` n'a pas d'`id` ; `CareTimeline.vue` n'affiche que la date et les
-  soins prodigués, sans action. Choix validés le 2026-12-06 : on modifie **tout le soin**,
-  suppression **logique**, P1.
-  - back : `id` dans `HealthDto` ; `PUT /patients/{id}/health/{healthId}` avec les mêmes règles
-    que la création (choix multiples, précisions « Autres », champs chiffrés) ;
-    `DELETE /patients/{id}/health/{healthId}` en suppression logique comme les patients
-    (`@SQLDelete` + filtre, obligation de conservation du dossier) ; un soin supprimé disparaît
-    partout : dernière fiche, `/patients/summary` (alertes, `careInterval`), statistiques
-    d'activité et profil clinique, historique, export — vérifier une à une les requêtes et
-    projections de `HealthRepository` (`CareRecord`, `HealthOverview`, `HealthChoice`) ; colonne
-    `updated_at` pour la mention « modifié le … » ; `404` si la fiche n'appartient pas à ce
-    patient ou à ce compte ; migration ;
-  - front : boutons « Modifier » et « Supprimer » dans chaque soin de la timeline
-    (`PatientDetail` / `CareTimeline`) ; « Modifier » ouvre le formulaire de « Encoder le soin »
-    (onglets informations médicales, examen des pieds, soins prodigués ; les informations
-    personnelles gardent leur propre « Modifier ») pré-rempli avec **ce** soin et non avec le
-    dernier, par exemple `/patient?mode=modification&patientId=…&healthId=…`, et enregistre par
-    `PUT` sans créer de soin ; « Supprimer » après confirmation (`BaseModal`, rappel de la date et
-    du soin) ; « modifié le … » affiché sur un soin corrigé ;
-  - corriger le dernier soin change aussi les alertes de la liste et ce que reprend le soin
-    suivant : voulu ;
-  - à prévoir avec B-002 et B-003 : le dessin et la remarque sur le soin se modifient de la même
-    façon.
-- Critères d'acceptation : corriger un soin ancien, la timeline montre la correction et « modifié
-  le … », aucun soin n'est ajouté ; corriger le dernier soin, les alertes de la liste suivent ;
-  supprimer un soin, il disparaît de la fiche, de la liste, des statistiques et de l'export mais
-  reste en base ; un autre compte ne peut ni modifier ni supprimer ce soin (`403` via son
-  patient, `404` via un autre patient).
-- Découpage en jalons (validé le 2026-12-08) :
-  1. **Supprimer un soin** (validé le 2026-12-08) — back : `id` dans
-     `HealthDto`, migration `V1_24` (`health.deleted_at`), `@Where` sur `Health` mais pas de
-     `@SQLDelete` (Hibernate effacerait les choix multiples liés) : `HealthService.softDelete` ;
-     `DELETE /patients/{id}/health/{healthId}` (`204` ; `404` si autre patient, inexistant ou déjà
-     supprimé ; `403` si le patient est à un autre compte, comme les autres routes patient) ; filtre
-     explicite dans `findCareRecordsByUserId` ; tests d'intégration sur fiche, historique,
-     `/patients/summary`, statistiques et export ; front : `deleteCare` (`PatientService.ts`),
-     bouton « Supprimer » dans le détail déplié d'un soin de `CareTimeline`, confirmation
-     `BaseModal` par-dessus la fiche (date et soin ; Échap ne ferme que la confirmation), fiche et
-     liste rechargées. Cas limites : la fiche sans date créée avec le patient n'est pas dans la
-     timeline, donc pas supprimable ; supprimer le dernier soin fait du précédent la référence
-     (alertes, « Encoder le soin ») ;
-  2. **Modifier un soin** (développé le 2026-12-08, en attente de validation) — back : migration
-     `V1_25` (`health.updated_at`, `updatedAt` dans `HealthDto`),
-     `PUT /patients/{id}/health/{healthId}` avec les règles de la création (`HealthService.applyBody`
-     partagé ; tout le soin est remplacé, une précision « Autres » ou un emplacement sans objet est
-     effacé, la date est gardée si elle n'est pas envoyée), mêmes `404` / `403`, `400` sans rien
-     écrire ; front : « Modifier » dans la timeline vers
-     `/patient?mode=modification&patientId=…&healthId=…`, nouveau composant `EditCareRecord`
-     (pré-rempli avec ce soin, date modifiable, onglets médical / examen / soins prodigués, ouvert
-     sur les soins prodigués, titre « Modifier le soin du … », `PUT`), mention « modifié le … ».
-     Retour après enregistrement (choix par défaut) : Données, fiche du patient rouverte.
+_Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
@@ -208,6 +149,40 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
   « Modifier », les deux s'affichent dans la fiche ; vider la provenance fonctionne ; les
   statistiques montrent la répartition par provenance avec les « Non renseignée » ; un ancien
   patient garde son « Conseillé par ».
+
+### B-012 · Type de peau en choix multiple, avec « Fine »
+- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
+  via l'app)
+- Demandé par : V.L. (2026-12-08, app)
+- Besoin : dans l'examen des pieds, ajouter « Fine » aux types de peau et pouvoir en cocher
+  plusieurs (une peau fine est souvent aussi sèche ou pâle) ; corriger « Pale » en « Pâle ».
+- Retour du client : « Rajouter option peaufine dans différents types de peaux » (lu « peau
+  fine »)
+- Analyse : aujourd'hui « Peau » est une liste déroulante à un seul choix (Normale, Pale, Cyanosée,
+  Sèche, Grasse), dans la carte « Peau et pieds » de `PatientMedicalTypeInformations.vue` ; enum
+  `SkinType` côté back, colonne `health.skin` (nom de la constante). Choix validés le 2026-12-08 :
+  choix multiple, « Pale » devient « Pâle ». On suit le chemin de la transpiration (V1_17).
+  - back : valeur `THIN` (« Fine ») dans `SkinType`, libellé de `PALE` corrigé en « Pâle » (la
+    constante ne change pas, donc rien à reprendre en base) ; `Health.skinTypes`
+    (`@ElementCollection`, table `health_skin`) ; migration qui recopie les valeurs de
+    `health.skin` (sauf vide, `NONE` et `NULL`) puis supprime la colonne ; `skinTypes` dans
+    `HealthBodyDto` / `HealthDto` (`toEnumSet` / `labels`), `skinType` retiré de l'API ; création
+    et modification d'un soin (`applyBody`, B-010) ; export admin sans travail en plus ;
+  - `HealthDtoFactory` affiche aujourd'hui « Normale » quand la colonne est `NULL` : la migration
+    ne crée pas de valeur pour ces fiches, qui n'afficheront plus de type de peau (validé le
+    2026-12-08, personne n'avait choisi « Normale ») ;
+  - front : `skinTypes` dans `Health` (`PatientService.ts`), `SKIN_TYPES` avec « Pâle » et
+    « Fine » ; « Peau » devient une carte de cases à cocher dans `multiChoices`, « Normale »
+    exclusive comme pour la transpiration ; la carte « Peau et pieds » ne garde que « Pieds »
+    (titre et place des demi-cartes à revoir pour garder les paires) ; affichage dans
+    `PatientDetail` (« Type de peau : Sèche, Fine ») ; `toNewCareForm` recopie la liste ; tests
+    du composant et `scripts/seed-demo.ts` à adapter ;
+  - déploiement : back puis front, comme pour la transpiration.
+- Critères d'acceptation : cocher « Sèche » et « Fine » dans un soin, la fiche patient affiche les
+  deux ; cocher « Normale » décoche les autres ; le soin suivant reprend les cases cochées ;
+  « Modifier le soin » les montre et les change ; « Pâle » s'affiche avec l'accent ; un ancien soin
+  garde son type de peau, une seule case cochée ; un ancien soin sans type de peau n'affiche plus
+  « Normale ».
 
 ### B-002 · Dessiner et annoter des schémas de pieds dans la fiche de soin
 - Type : amélioration · Priorité : P2 · Taille : L · Zone : front + back · Personnes : 1 (dont 1
@@ -431,7 +406,8 @@ Question posée au client, ou décision attendue (budget, mesure…), avant de p
 
 Format : `B-000 · titre : version, date, client prévenu oui/non`.
 
-_Aucune entrée._
+- B-010 · Modifier ou supprimer un soin passé depuis l'historique : version à renseigner à la
+  release (front et back), terminé le 2026-12-08, client prévenu non
 
 ## Écarté
 
