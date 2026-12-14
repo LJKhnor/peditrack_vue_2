@@ -48,38 +48,6 @@ _Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
-### B-005 · Provenance du patient (réseau, site, médecin…) et statistiques
-- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-06, app)
-- Besoin : noter comment le patient a connu la praticienne (Facebook, Google, médecin, une
-  personne…), en plus du nom de la personne qui l'a conseillé, et voir la répartition dans les
-  statistiques.
-- Retour du client : « "Recommander par" Facebook, Google, médecin pour les statistiques »
-- Analyse : aujourd'hui « Conseillé par » (`referenceBy`) est un texte libre d'une ligne, affiché
-  dans la fiche, absent des statistiques ; le libellé varie (« Conseillés par » à la création). Un
-  texte libre se prête mal aux statistiques, d'où une liste de choix plus le texte en précision.
-  - choix (un seul par patient, validé le 2026-12-06) : Bouche-à-oreille (patient, proche),
-    Médecin, Autre professionnel de santé, Facebook, Instagram, Google, Site internet, Passage
-    devant le cabinet, Autre ;
-  - back : un champ `referralSource` sur le patient, valeur de cette liste (enum, libellé ↔ valeur
-    comme les autres listes de choix), nouvelle migration ; `referenceBy` reste le texte libre de
-    précision (nom de la personne, du médecin…) ; renvoyé par `GET /patients`, `GET /patients/{id}`
-    et `GET /patients/summary`, présent dans l'export admin sans travail en plus ;
-  - front : liste déroulante « Provenance » à côté de « Conseillé par » dans
-    `PatientPersonalInformations` (création et soin) et `PatientForm` (« Modifier »), affichée dans
-    `PatientDetail` ; options dans `src/constants/patientOptions.ts` ; libellé « Conseillé par »
-    identique partout ;
-  - stats : carte « Provenance des patients » (`BarList`) dans l'onglet Patientèle
-    (`PatientsSection`), calculée côté front depuis `/patients/summary`, avec une ligne « Non
-    renseignée » ;
-  - patients existants : provenance vide, comptés en « Non renseignée », leur « Conseillé par »
-    reste tel quel ; la praticienne complète au besoin par « Modifier ».
-- Critères d'acceptation : choisir une provenance et une précision à la création puis dans
-  « Modifier », les deux s'affichent dans la fiche ; vider la provenance fonctionne ; les
-  statistiques montrent la répartition par provenance avec les « Non renseignée » ; un ancien
-  patient garde son « Conseillé par ».
-
 ### B-015 · Maladies et Opérations : texte libre au lieu d'oui / non
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
@@ -345,6 +313,8 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
 - B-012 · Types de peau et de pied en choix multiple, avec « Fine » : version à renseigner à la
   release (front et back), terminé le 2026-12-14, client prévenu non
 - B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués : version à renseigner à
+  la release (front et back), terminé le 2026-12-14, client prévenu non
+- B-005 · Provenance du patient (réseau, site, médecin…) et statistiques : version à renseigner à
   la release (front et back), terminé le 2026-12-14, client prévenu non
 
 ## Écarté

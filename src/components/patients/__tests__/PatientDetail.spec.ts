@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import PatientDetail from '../PatientDetail.vue'
 import { deleteCare, type Health, type PatientRecord } from '@/services/PatientService'
@@ -251,5 +251,50 @@ describe('PatientDetail', () => {
     })
     expect(fields['Prothèse de hanche']).toBe('Gauche et droite')
     expect(fields['Prothèse de genoux']).toBe('Oui, côté non précisé')
+  })
+})
+
+describe('PatientDetail, contact information', () => {
+  // des tests plus haut montent deux fiches sans démonter la première : on repart d'un document vide
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  // Onglet « Coordonnées » de la fiche
+  const mountPatient = async (patientDto: PatientRecord['patientDto']) => {
+    wrapper = mount(PatientDetail, {
+      props: { record: { patientDto, healthDto: null, healthHistory: [] } },
+      attachTo: document.body,
+      global: { stubs: { RouterLink: RouterLinkStub } }
+    })
+    const contactTab = [...document.body.querySelectorAll('[role="tab"]')].find(
+      (tab) => tab.textContent?.trim() === 'Coordonnées'
+    ) as HTMLButtonElement
+    contactTab.click()
+    await flushPromises()
+    const cards = [...document.body.querySelectorAll('.health-card')]
+    return Object.fromEntries(
+      cards.map((card) => [
+        card.querySelector('.health-label')?.textContent?.trim(),
+        card.querySelector('.health-value')?.textContent?.trim()
+      ])
+    )
+  }
+
+  it('shows the referral source before the person who recommended the patient', async () => {
+    const fields = await mountPatient({
+      id: 1,
+      name: 'Dupont',
+      firstname: 'Élise',
+      referralSource: 'Médecin',
+      referenceBy: 'Dr Delhaye'
+    })
+    expect(fields['Provenance']).toBe('Médecin')
+    expect(fields['Conseillé par']).toBe('Dr Delhaye')
+  })
+
+  it('shows a dash without referral source', async () => {
+    const fields = await mountPatient({ id: 1, name: 'Dupont', firstname: 'Élise' })
+    expect(fields['Provenance']).toBe('—')
   })
 })

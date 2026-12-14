@@ -120,6 +120,15 @@
             <input id="pf-doctor" v-model="form.doctor" class="pf-input" type="text" />
           </div>
           <div class="pf-field">
+            <label for="pf-referral-source">Provenance</label>
+            <select id="pf-referral-source" v-model="form.referralSource" class="pf-input">
+              <option value="">—</option>
+              <option v-for="source in REFERRAL_SOURCES" :key="source" :value="source">
+                {{ source }}
+              </option>
+            </select>
+          </div>
+          <div class="pf-field">
             <label for="pf-reference">Conseillé par</label>
             <input id="pf-reference" v-model="form.referenceBy" class="pf-input" type="text" />
           </div>
@@ -149,7 +158,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import BaseModal from './BaseModal.vue'
-import { MUTUALITIES } from '@/constants/patientOptions'
+import { MUTUALITIES, REFERRAL_SOURCES } from '@/constants/patientOptions'
 import {
   pickPatientFields,
   updatePatient,
@@ -173,7 +182,9 @@ const today = toInputDate(new Date()) ?? undefined
 
 const form = reactive<PatientFields>({
   ...pickPatientFields(props.patient),
-  birthdate: toInputDate(props.patient.birthdate)
+  birthdate: toInputDate(props.patient.birthdate),
+  // '' = option « — » (non renseignée), envoyée telle quelle pour effacer
+  referralSource: props.patient.referralSource ?? ''
 })
 
 const initialMutual = form.mutual?.trim() ?? ''

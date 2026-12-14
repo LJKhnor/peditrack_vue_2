@@ -65,6 +65,10 @@
         </template>
       </p>
     </StatCard>
+
+    <StatCard title="Provenance des patients" :subtitle="`${patients.length} patients`">
+      <BarList :items="referralSources" :total="patients.length" label="Patients par provenance" />
+    </StatCard>
   </div>
 </template>
 
@@ -75,7 +79,15 @@ import ColumnChart from '@/components/stats/ColumnChart.vue'
 import StatCard from '@/components/stats/StatCard.vue'
 import StatTile from '@/components/stats/StatTile.vue'
 import type { PatientSummary } from '@/services/PatientService'
-import { ageDistribution, daysBetween, doctorKey, leaders, ranking, share } from '@/utils/stats'
+import {
+  ageDistribution,
+  daysBetween,
+  doctorKey,
+  leaders,
+  ranking,
+  referralSourceItems,
+  share
+} from '@/utils/stats'
 
 const props = defineProps<{ patients: PatientSummary[]; today: Date }>()
 
@@ -89,6 +101,9 @@ const doctors = computed(() =>
     props.patients.map((patient) => patient.doctor),
     doctorKey
   )
+)
+const referralSources = computed(() =>
+  referralSourceItems(props.patients.map((patient) => patient.referralSource))
 )
 const topDoctors = computed(() => leaders(doctors.value.items))
 // Ex aequo : jusqu'à 3 noms, au-delà seulement leur nombre

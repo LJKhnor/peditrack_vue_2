@@ -371,6 +371,23 @@ export function footConditionItems(counts: FootConditionCount[]): RankedItem[] {
     .sort(byCountThenLabel)
 }
 
+// Provenance des patients (B-005), de la plus fréquente à la moins fréquente, valeurs absentes
+// masquées ; « Non renseignée » en dernier, s'il y en a
+export function referralSourceItems(values: (string | null | undefined)[]): RankedItem[] {
+  const counts = new Map<string, number>()
+  let missing = 0
+  for (const value of values) {
+    const label = value?.trim()
+    if (label) counts.set(label, (counts.get(label) ?? 0) + 1)
+    else missing++
+  }
+  const items = [...counts]
+    .map(([label, value]) => ({ key: label, label, value }))
+    .sort(byCountThenLabel)
+  if (missing) items.push({ key: '', label: 'Non renseignée', value: missing })
+  return items
+}
+
 // Diabétiques par groupe, dans l'ordre des groupes (1 à 4) ; « groupe non renseigné » en dernier, s'il y en a
 export function diabeticGroupItems(groups: LabelCount[]): RankedItem[] {
   const items = groups

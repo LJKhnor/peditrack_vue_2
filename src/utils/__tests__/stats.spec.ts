@@ -7,6 +7,7 @@ import {
   leaders,
   normalizeText,
   ranking,
+  referralSourceItems,
   share,
   daysBetween,
   formatDuration,
@@ -306,5 +307,24 @@ describe('share', () => {
     expect(share(16, 100)).toBe('16 %')
     expect(share(1, 3)).toBe('33 %')
     expect(share(0, 0)).toBe('—')
+  })
+})
+
+describe('referralSourceItems', () => {
+  it('ranks the sources by frequency, with the patients without source last', () => {
+    expect(
+      referralSourceItems(['Google', 'Médecin', null, 'Google', '', undefined, 'Facebook'])
+    ).toEqual([
+      { key: 'Google', label: 'Google', value: 2 },
+      { key: 'Facebook', label: 'Facebook', value: 1 },
+      { key: 'Médecin', label: 'Médecin', value: 1 },
+      { key: '', label: 'Non renseignée', value: 3 }
+    ])
+  })
+
+  it('has no "Non renseignée" line when every patient has a source', () => {
+    expect(referralSourceItems(['Instagram'])).toEqual([
+      { key: 'Instagram', label: 'Instagram', value: 1 }
+    ])
   })
 })

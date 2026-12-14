@@ -42,6 +42,20 @@ export const NAIL_CONDITION_TYPES = [
   'Autres'
 ]
 
+// Provenance du patient (B-005) : comment il a connu la praticienne, une seule valeur. Libellés
+// attendus par l'API (enum ReferralSource) ; le nom de la personne reste dans « Conseillé par »
+export const REFERRAL_SOURCES = [
+  'Bouche-à-oreille',
+  'Médecin',
+  'Autre professionnel de santé',
+  'Facebook',
+  'Instagram',
+  'Google',
+  'Site internet',
+  'Passage devant le cabinet',
+  'Autre'
+]
+
 // Mutualités belges proposées dans le formulaire patient (champ libre côté API).
 export const MUTUALITIES = [
   'Mutualité chrétienne',

@@ -70,6 +70,25 @@ describe('PatientsSection', () => {
     ])
   })
 
+  it('shows the referral sources, the patients without one last', () => {
+    const wrapper = mount(PatientsSection, {
+      props: {
+        patients: [
+          summary({ referralSource: 'Google' }),
+          summary({ referralSource: 'Bouche-à-oreille' }),
+          summary({ referralSource: 'Google' }),
+          summary({ referralSource: null })
+        ],
+        today
+      }
+    })
+    expect(rows(wrapper, 'Patients par provenance')).toEqual([
+      'Google 2 (50 %)',
+      'Bouche-à-oreille 1 (25 %)',
+      'Non renseignée 1 (25 %)'
+    ])
+  })
+
   it('lists tied doctors in the tile', () => {
     const wrapper = mount(PatientsSection, {
       props: {

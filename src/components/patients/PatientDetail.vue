@@ -349,6 +349,7 @@ const contactFields = computed(() => {
     { label: 'Adresse', value: displayContent(p.address) },
     { label: 'Mutualité', value: displayContent(p.mutual) },
     { label: 'Médecin traitant', value: displayContent(p.doctor) },
+    { label: 'Provenance', value: displayContent(p.referralSource) },
     { label: 'Conseillé par', value: displayContent(p.referenceBy) },
     { label: 'Personne de contact', value: displayContent(p.personOfContact) },
     { label: 'Téléphone du contact', value: displayContent(p.personOfContactPhoneNumber) },

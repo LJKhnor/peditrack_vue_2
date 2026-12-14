@@ -56,7 +56,16 @@
       />
     </div>
     <div class="info-block">
-      <p>Conseillés par</p>
+      <p>Provenance</p>
+      <select class="info-block-input" id="referral_source" v-model="formData.referralSource">
+        <option value=""></option>
+        <option v-for="source in referralSources" :value="source" :key="source">
+          {{ source }}
+        </option>
+      </select>
+    </div>
+    <div class="info-block">
+      <p>Conseillé par</p>
       <input
         class="info-block-input"
         type="text"
@@ -87,6 +96,7 @@
 
 <script>
 import { vAutosize } from '@/directives/autosize'
+import { REFERRAL_SOURCES } from '@/constants/patientOptions'
 
 export default {
   name: 'PatientPersonnalInformations',
@@ -94,7 +104,7 @@ export default {
   props: ['formData'],
   components: {},
   setup() {
-    return {}
+    return { referralSources: REFERRAL_SOURCES }
   }
 }
 </script>

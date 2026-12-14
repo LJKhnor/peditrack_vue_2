@@ -16,7 +16,7 @@ est en haut.
 
 ## Version 1.4.0 · à publier
 
-Contenu : B-001, B-003, B-004, B-010, B-012, B-013, B-014.
+Contenu : B-001, B-003, B-004, B-005, B-010, B-012, B-013, B-014.
 
 **Objet**
 
@@ -33,6 +33,11 @@ Une nouvelle version de Pedimed (1.4.0) est en ligne. Plusieurs de ces changemen
 
 Historique des soins
 - Un soin enregistré peut maintenant être corrigé ou supprimé. Dans la fiche du patient, dépliez le soin dans l'historique : « Modifier » ouvre le soin tel qu'il a été encodé, « Supprimer » le retire après confirmation. Un soin modifié porte la mention « modifié le … ».
+
+Patients
+- Nouvelle liste « Provenance », juste avant « Conseillé par » : notez comment le patient a connu votre cabinet (bouche-à-oreille, médecin, autre professionnel de santé, Facebook, Instagram, Google, site internet, passage devant le cabinet, autre). « Conseillé par » reste là pour préciser le nom de la personne ou du médecin.
+- La provenance se choisit à la création du patient, lors de l'encodage d'un soin ou avec « Modifier » dans la liste des patients. Elle s'affiche dans l'onglet « Coordonnées » de la fiche.
+- Statistiques, onglet « Patientèle » : nouvelle carte « Provenance des patients ». Les patients déjà encodés y sont comptés en « Non renseignée » tant que vous n'avez pas complété leur provenance avec « Modifier ».
 
 Examen des pieds
 - « Peau » et « Pieds » se cochent comme les autres rubriques : vous pouvez choisir plusieurs types (par exemple une peau sèche et fine, un pied plat et grec). « Normale » (ou « Normal » pour les pieds) reste seule : la cocher décoche les autres cases.

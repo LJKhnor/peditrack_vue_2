@@ -12,6 +12,9 @@ export interface Patient {
   personOfContact?: string | null
   personOfContactPhoneNumber?: string | null
   referenceBy?: string | null
+  // Provenance, un libellé de REFERRAL_SOURCES ; null = non renseignée. Sur PUT : absente = inchangée,
+  // '' = effacée
+  referralSource?: string | null
   doctor?: string | null
   mutual?: string | null
   comments?: string | null
@@ -120,6 +123,7 @@ const PATIENT_KEYS: (keyof PatientFields)[] = [
   'personOfContact',
   'personOfContactPhoneNumber',
   'referenceBy',
+  'referralSource',
   'doctor',
   'mutual',
   'comments'
