@@ -2,8 +2,8 @@
 
 Retours clients et idées à traiter, front et back confondus. Une entrée = un besoin.
 
-- Prochain numéro libre : **B-013**
-- Suggestions reçues via l'app (bouton « Envoyer une suggestion ») : **5**
+- Prochain numéro libre : **B-016**
+- Suggestions reçues via l'app (bouton « Envoyer une suggestion ») : **7**
 
 ## Légende
 
@@ -44,41 +44,22 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
 
 ## En cours
 
-_Aucune entrée._
-
-## Prêt (dans l'ordre de traitement)
-
-### B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus »
-- Type : amélioration · Priorité : P2 · Taille : S · Zone : front · Personnes : 1 (dont 1 via l'app)
-- Demandé par : V.L. (2026-12-06, app)
-- Besoin : dans l'examen des pieds et la fiche patient, afficher « Hallux » à la place de R1 et
-  « Quintus » à la place de R5 ; R2 à R4 restent tels quels.
-- Retour du client : « Modifier appellation R1 par hallux et R5 par quitus » (« quintus », confirmé)
-- Analyse : libellés seulement, les champs de l'API (`leftToeR1`…`rightToeR5`) ne changent pas, ni
-  back ni migration. Endroits : `PatientMedicalTypeInformations.vue` (en-tête du tableau des
-  orteils, nom de l'orteil affiché sur mobile, aide « (R1 = hallux … R5 = petit orteil) » à revoir,
-  texte pour lecteur d'écran « Orteil R1 »), `toesSummary` dans `src/utils/patient.ts` (fiche
-  `PatientDetail`) et leurs tests. Une constante de libellés partagée par les deux. Vérifier que les
-  colonnes « Hallux » / « Quintus » tiennent dans le tableau sur grand écran, et les captures du
-  flyer si elles montrent « R1 ».
-- Critères d'acceptation : Encoder le soin → Examen des pieds : colonnes Hallux, R2, R3, R4,
-  Quintus, sur grand écran et sur mobile ; fiche patient : « Hallux : … · Quintus : … » ; les notes
-  déjà encodées s'affichent sous le nouveau nom.
-
 ### B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin
 - Type : amélioration · Priorité : P2 · Taille : S · Zone : front · Personnes : 1 (dont 1 via
   l'app)
-- Demandé par : V.L. (2026-12-06, app)
+- Demandé par : V.L. (2026-12-06, app ; relancé le 2026-12-14, app)
 - Besoin : pouvoir écrire sur plusieurs lignes dans les champs de texte libre de la fiche de soin,
   et retrouver ces retours à la ligne à l'affichage.
-- Retour du client : « Zone de texte encodable multilignes »
+- Retour du client : « Zone de texte encodable multilignes » ; relance : « Ajouter partout le fait
+  d'aller à la ligne (pour les listes) pas en texte continu »
 - Analyse : presque tous les champs libres sont des `<input type="text">` (seuls « Commentaire pied
   gauche / droit » et « Commentaires » de la fenêtre « Modifier » sont déjà des zones de texte). Les
   colonnes sont toutes en `TEXT` côté back : rien à changer côté serveur.
   - champs qui passent en zone de texte (liste validée le 2026-12-06) :
     - Soins Prodigués : Soins, Produits utilisés, Matériels utilisés, Blessures possibles, Conseils
       donnés (`PatientCareProvidedInformations.vue`) ;
-    - Informations médicales : Allergies, Médicaments (`PatientMedicalHealthInformations.vue`) ;
+    - Informations médicales : Allergies, Médicaments (`PatientMedicalHealthInformations.vue`),
+      et Maladies, Opérations quand B-015 les aura passés en texte ;
     - Informations personnelles : Commentaires (`PatientPersonalInformations.vue`) ;
     - Examen des pieds : Emplacement des remarques et les deux précisions « Autres »
       (`PatientMedicalTypeInformations.vue`) ;
@@ -89,11 +70,52 @@ _Aucune entrée._
     tous les navigateurs) ;
   - affichage : `white-space: pre-line` dans `PatientDetail` et `CareTimeline` pour garder les
     retours à la ligne ;
-  - le futur « Remarque sur le soin » (B-003) suivra la même règle.
+  - le futur « Remarque sur le soin » (B-003) suivra la même règle ;
+  - hors sujet (décidé le 2026-12-14) : les cases cochées restent affichées sur une ligne,
+    séparées par des virgules, dans la fiche ; la relance ne vise que la saisie.
 - Critères d'acceptation : sur téléphone et sur ordinateur, taper plusieurs lignes dans chacun des
   champs listés, la zone s'agrandit ; après enregistrement, la fiche patient et l'historique des
   soins affichent les retours à la ligne ; au soin suivant, les champs recopiés du soin précédent
   (Allergies, Médicaments…) gardent leurs retours à la ligne.
+
+## Prêt (dans l'ordre de traitement)
+
+### B-013 · Circulation : ajouter « Normale »
+- Type : amélioration · Priorité : P2 · Taille : S · Zone : front + back · Personnes : 1 (dont 1
+  via l'app)
+- Demandé par : V.L. (2026-12-14, app)
+- Besoin : dans l'examen des pieds, pouvoir noter une circulation normale.
+- Retour du client : « Et dans circulation rajouter normale »
+- Analyse : la circulation propose 5 cases (Pieds froids, Varicosités, Pieds bleutés, Rougeurs,
+  Œdèmes), `CIRCULATION_TYPES` dans `src/constants/patientOptions.ts`, enum `CirculationType`
+  côté back.
+  - back : valeur `NORMAL` (« Normale ») dans `CirculationType` ; la table de liaison
+    `health_circulation` stocke le nom de la constante, pas de migration ;
+  - front : « Normale » dans `CIRCULATION_TYPES`, exclusive comme pour la transpiration (option
+    `exclusive` de `multiChoices` dans `PatientMedicalTypeInformations.vue`) ;
+  - pas dans les statistiques (le profil clinique ne montre pas la circulation) ;
+  - mêmes fichiers que B-012 et B-014 : à traiter dans le même jalon ;
+  - déploiement : back puis front.
+- Critères d'acceptation : cocher « Normale » décoche les autres cases et inversement ; la fiche
+  patient affiche « Normale » ; le soin suivant la reprend.
+
+### B-014 · Remarques : ajouter « Cicatrice »
+- Type : amélioration · Priorité : P2 · Taille : S · Zone : front + back · Personnes : 1 (dont 1
+  via l'app)
+- Demandé par : V.L. (2026-12-14, app)
+- Besoin : dans l'examen des pieds, pouvoir cocher une cicatrice dans les remarques.
+- Retour du client : « Dans onglet 2 remarques rajouté "cicatrice" »
+- Analyse : les remarques proposent Cors, Durillons, Crevasses, Phlyctènes (`REMARK_TYPES`, enum
+  `RemarkType` côté back).
+  - back : valeur `SCAR` (« Cicatrice ») dans `RemarkType` ; table de liaison `health_remark`,
+    pas de migration ; les statistiques du profil clinique parcourent les valeurs de l'enum, la
+    cicatrice y apparaît sans travail en plus ;
+  - front : « Cicatrice » dans `REMARK_TYPES` ; cocher une remarque ouvre déjà le champ
+    « Emplacement » ;
+  - mêmes fichiers que B-012 et B-013 : à traiter dans le même jalon ;
+  - déploiement : back puis front.
+- Critères d'acceptation : cocher « Cicatrice » et noter son emplacement ; la fiche patient les
+  affiche ; Statistiques → Profil clinique compte les cicatrices dans les remarques.
 
 ### B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
@@ -153,7 +175,7 @@ _Aucune entrée._
 ### B-012 · Type de peau en choix multiple, avec « Fine »
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
-- Demandé par : V.L. (2026-12-08, app)
+- Demandé par : V.L. (2026-12-08, app ; relancé le 2026-12-14, app)
 - Besoin : dans l'examen des pieds, ajouter « Fine » aux types de peau et pouvoir en cocher
   plusieurs (une peau fine est souvent aussi sèche ou pâle) ; corriger « Pale » en « Pâle ».
 - Retour du client : « Rajouter option peaufine dans différents types de peaux » (lu « peau
@@ -177,12 +199,43 @@ _Aucune entrée._
     (titre et place des demi-cartes à revoir pour garder les paires) ; affichage dans
     `PatientDetail` (« Type de peau : Sèche, Fine ») ; `toNewCareForm` recopie la liste ; tests
     du composant et `scripts/seed-demo.ts` à adapter ;
+  - mêmes fichiers que B-013 et B-014 : à traiter dans le même jalon ;
   - déploiement : back puis front, comme pour la transpiration.
 - Critères d'acceptation : cocher « Sèche » et « Fine » dans un soin, la fiche patient affiche les
   deux ; cocher « Normale » décoche les autres ; le soin suivant reprend les cases cochées ;
   « Modifier le soin » les montre et les change ; « Pâle » s'affiche avec l'accent ; un ancien soin
   garde son type de peau, une seule case cochée ; un ancien soin sans type de peau n'affiche plus
   « Normale ».
+
+### B-015 · Maladies et Opérations : texte libre au lieu d'oui / non
+- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
+  via l'app)
+- Demandé par : V.L. (2026-12-14, app)
+- Besoin : dans les informations médicales, écrire les maladies et les opérations du patient en
+  texte libre, comme les allergies et les médicaments, au lieu d'un simple oui / non.
+- Retour du client : « Transformer opération et maladie en case à remplir (comme pour allergie et
+  médicaments) »
+- Analyse : aujourd'hui deux interrupteurs dans `PatientMedicalHealthInformations.vue`
+  (`hasRecentDiseases` / `hasRecentOperations`, colonnes `has_recent_diseases` /
+  `has_recent_operation`), affichés « Oui » / « Non » dans `PatientDetail`.
+  - back : deux champs `recentDiseases` / `recentOperations`, colonnes `TEXT` chiffrées
+    (`EncryptedStringConverter`), migration ; dans `HealthBodyDto`, `HealthDto`, création et
+    modification d'un soin (`applyBody`, B-010) ; export admin sans travail en plus ; les booléens
+    deviennent calculés : vrais quand le texte est rempli ;
+  - anciens soins (validé le 2026-12-14) : une colonne chiffrée ne se remplit pas par une migration
+    SQL, donc les anciens « Oui » ne deviennent pas du texte ; les booléens restent en base ; la
+    fiche affiche « Oui, sans précision » pour un ancien « Oui » sans texte ; « Encoder le soin »
+    affiche l'aide « À préciser (coché au soin précédent) » quand le soin repris avait « Oui » sans
+    texte ;
+  - front : `recentDiseases` / `recentOperations` dans `Health` (`PatientService.ts`), zones de
+    texte sur plusieurs lignes (même règle que B-004) à la place des interrupteurs, repris au soin
+    suivant par `toNewCareForm` comme les allergies ; affichage dans `PatientDetail` avec les
+    retours à la ligne ; tests et `scripts/seed-demo.ts` à adapter ;
+  - déploiement : back puis front.
+- Critères d'acceptation : écrire des maladies et des opérations sur plusieurs lignes, la fiche
+  les affiche avec les retours à la ligne ; le soin suivant les reprend ; « Modifier le soin » les
+  change ; un ancien soin avec « Oui » affiche « Oui, sans précision » et le soin suivant montre
+  l'aide « À préciser » ; en base, les colonnes sont chiffrées.
 
 ### B-002 · Dessiner et annoter des schémas de pieds dans la fiche de soin
 - Type : amélioration · Priorité : P2 · Taille : L · Zone : front + back · Personnes : 1 (dont 1
@@ -408,6 +461,8 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
 
 - B-010 · Modifier ou supprimer un soin passé depuis l'historique : version à renseigner à la
   release (front et back), terminé le 2026-12-08, client prévenu non
+- B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus » : version à renseigner à la release
+  (front seul), terminé le 2026-12-14, client prévenu non
 
 ## Écarté
 

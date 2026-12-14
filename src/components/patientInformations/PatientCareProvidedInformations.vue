@@ -6,41 +6,63 @@
     </div>
     <div class="info-block">
       <p>Soins</p>
-      <input class="info-block-input" type="text" id="care" v-model="formData.care" />
+      <textarea
+        class="info-block-input"
+        id="care"
+        rows="2"
+        v-autosize
+        v-model="formData.care"
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Produits utilisés</p>
-      <input
+      <textarea
         class="info-block-input"
-        type="text"
         id="used-product"
+        rows="2"
+        v-autosize
         v-model="formData.usedProducts"
-      />
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Matériels utilisés</p>
-      <input class="info-block-input" type="text" id="used-stuff" v-model="formData.usedTools" />
+      <textarea
+        class="info-block-input"
+        id="used-stuff"
+        rows="2"
+        v-autosize
+        v-model="formData.usedTools"
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Blessures possibles</p>
-      <input
+      <textarea
         class="info-block-input"
-        type="text"
         id="possible-wounds"
+        rows="2"
+        v-autosize
         v-model="formData.possibleWounds"
-      />
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Conseils donnés</p>
-      <input class="info-block-input" type="text" id="advices" v-model="formData.advice" />
+      <textarea
+        class="info-block-input"
+        id="advices"
+        rows="2"
+        v-autosize
+        v-model="formData.advice"
+      ></textarea>
     </div>
   </div>
 </template>
 
 <script>
+import { vAutosize } from '@/directives/autosize'
+
 export default {
   name: 'CareProvided',
-  component: {},
+  directives: { autosize: vAutosize },
   props: ['formData'],
   setup() {
     return {}

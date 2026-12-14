@@ -85,22 +85,23 @@
       </div>
       <div v-if="group.commentField && showComment(group)" class="card-field">
         <label :for="group.commentField">{{ group.commentLabel }}</label>
-        <input
+        <textarea
           class="info-block-input"
-          type="text"
           :id="group.commentField"
+          rows="2"
           :placeholder="group.commentPlaceholder"
+          v-autosize
           v-model="formData[group.commentField]"
-        />
+        ></textarea>
       </div>
     </fieldset>
 
     <!-- Observations par orteil, en tableau : une ligne par pied, une colonne par orteil -->
     <fieldset class="exam-card wide toes">
-      <legend>Orteils <span class="toes-hint">(R1 = hallux … R5 = petit orteil)</span></legend>
+      <legend>Orteils</legend>
       <div class="toes-row toes-header" aria-hidden="true">
         <span></span>
-        <span v-for="toe in toes" :key="toe">R{{ toe }}</span>
+        <span v-for="toe in toes" :key="toe">{{ toeLabels[toe] }}</span>
       </div>
       <div
         v-for="foot in feet"
@@ -111,11 +112,13 @@
       >
         <span class="toes-side" :id="`${foot.side}-toes-label`">{{ foot.label }}</span>
         <label v-for="toe in toes" :key="toe" class="toe-cell" :for="`${foot.side}ToeR${toe}`">
-          <!-- « R1 » visible seulement sur mobile (l'en-tête du tableau le remplace sur grand écran) -->
-          <span class="toe-name"><span class="sr-only">Orteil </span>R{{ toe }}</span>
+          <!-- Nom de l'orteil visible seulement sur mobile (l'en-tête du tableau le remplace sur
+               grand écran) ; le lecteur d'écran lit « Hallux », « Orteil R2 »… (aria-label) -->
+          <span class="toe-name">{{ toeLabels[toe] }}</span>
           <input
             class="info-block-input"
             type="text"
+            :aria-label="toeAccessibleLabel(toe)"
             :id="`${foot.side}ToeR${toe}`"
             v-model="formData[`${foot.side}ToeR${toe}`]"
           />
@@ -128,6 +131,7 @@
             class="info-block-input toes-comment"
             :id="`${foot.side}ToesComment`"
             rows="2"
+            v-autosize
             v-model="formData[`${foot.side}ToesComment`]"
           ></textarea>
         </div>
@@ -149,12 +153,14 @@ import {
   SKIN_TYPES,
   SWEAT_TYPES
 } from '@/constants/patientOptions'
-import { TOES } from '@/utils/patient'
+import { TOES, TOE_LABELS, toeAccessibleLabel } from '@/utils/patient'
+import { vAutosize } from '@/directives/autosize'
 
 export default {
   name: 'PatientMedicalTypeInformations',
   props: ['formData'],
   components: {},
+  directives: { autosize: vAutosize },
   setup(props) {
     const selected = (field) => {
       const value = props.formData[field]
@@ -261,6 +267,8 @@ export default {
       skinTypes: SKIN_TYPES,
       footTypes: FOOT_TYPES,
       toes: TOES,
+      toeLabels: TOE_LABELS,
+      toeAccessibleLabel,
       feet: [
         { side: 'left', label: 'Pied gauche' },
         { side: 'right', label: 'Pied droit' }
@@ -436,12 +444,6 @@ export default {
 }
 
 /* Orteils : tableau pied × orteil */
-.toes-hint {
-  font-weight: 400;
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-}
-
 .toes-row {
   display: grid;
   grid-template-columns: 7rem repeat(5, minmax(0, 1fr));
@@ -473,7 +475,7 @@ export default {
   padding: 0 0.5rem;
 }
 
-/* Sur grand écran, l'en-tête R1…R5 suffit : le nom de l'orteil n'est lu qu'au lecteur d'écran */
+/* Sur grand écran, l'en-tête du tableau suffit : le nom de l'orteil dans la case est masqué */
 .toe-name {
   position: absolute;
   width: 1px;
@@ -520,7 +522,7 @@ export default {
     max-width: none;
   }
 
-  /* Le tableau devient un bloc par pied, chaque case porte son « R1 » */
+  /* Le tableau devient un bloc par pied, chaque case porte le nom de son orteil */
   .toes-header {
     display: none;
   }
@@ -534,14 +536,17 @@ export default {
     grid-column: 1 / -1;
   }
 
+  /* Sur un écran étroit (360 px et moins), « Quintus » est plus large que sa case : centré par
+     flex, il déborde des deux côtés, dans l'espace entre les cases, au lieu de partir à droite */
   .toe-name {
     position: static;
+    display: flex;
+    justify-content: center;
     width: auto;
     height: auto;
     overflow: visible;
     clip: auto;
-    font-size: 0.8rem;
-    text-align: center;
+    font-size: 0.75rem;
     color: var(--color-text-secondary);
   }
 

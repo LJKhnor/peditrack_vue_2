@@ -578,6 +578,8 @@ const contactFields = computed(() => {
   color: var(--color-text);
   font-weight: 500;
   overflow-wrap: anywhere;
+  /* garde les retours à la ligne des zones de texte (soins, médicaments, commentaires…) */
+  white-space: pre-line;
 }
 
 @media (max-width: 900px) {

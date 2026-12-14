@@ -187,20 +187,34 @@
     </div>
     <div class="info-block">
       <p>Allergies</p>
-      <input class="info-block-input" type="text" id="allergies" v-model="formData.allergies" />
+      <textarea
+        class="info-block-input"
+        id="allergies"
+        rows="2"
+        v-autosize
+        v-model="formData.allergies"
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Médicaments</p>
-      <input class="info-block-input" type="text" id="drugs" v-model="formData.drugs" />
+      <textarea
+        class="info-block-input"
+        id="drugs"
+        rows="2"
+        v-autosize
+        v-model="formData.drugs"
+      ></textarea>
     </div>
   </div>
 </template>
 
 <script>
 import { DIABETE_TYPES, GROUP_TYPES } from '@/constants/patientOptions'
+import { vAutosize } from '@/directives/autosize'
 
 export default {
   name: 'PatientMedicalHealthInformations',
+  directives: { autosize: vAutosize },
   props: ['formData'],
   components: {},
   setup() {

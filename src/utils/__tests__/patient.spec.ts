@@ -122,7 +122,7 @@ describe('toesSummary', () => {
       rightToeR3: 'Mycose'
     }
     expect(toesSummary(health, 'left')).toBe(
-      'R1 : Incarné bord interne · R5 : Ongle épaissi · Contrôle dans 1 mois'
+      'Hallux : Incarné bord interne · Quintus : Ongle épaissi · Contrôle dans 1 mois'
     )
     expect(toesSummary(health, 'right')).toBe('R3 : Mycose')
   })

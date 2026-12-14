@@ -44,8 +44,7 @@ describe('PatientMedicalTypeInformations', () => {
   it('shows each piece of information in its own card, small cards side by side', () => {
     const { wrapper } = mountForm()
     const cards = wrapper.findAll('fieldset.exam-card')
-    // titre de la carte sans l'aide entre parenthèses (« Orteils (R1 = hallux …) »)
-    expect(cards.map((card) => card.find('legend').text().split(' (')[0])).toEqual([
+    expect(cards.map((card) => card.find('legend').text())).toEqual([
       'Peau et pieds',
       'Transpiration',
       'Circulation',
@@ -261,20 +260,24 @@ describe('PatientMedicalTypeInformations', () => {
     expect(wrapper.find('#footDeformityComment').exists()).toBe(false)
   })
 
-  it('has a toe table: one row per foot with toes R1 to R5, and a comment per foot', async () => {
+  it('has a toe table: one row per foot, Hallux, R2 to R4 and Quintus, a comment per foot', async () => {
     const { wrapper, formData } = mountForm()
     const header = wrapper.findAll('.toes-header span').map((cell) => cell.text())
-    expect(header).toEqual(['', 'R1', 'R2', 'R3', 'R4', 'R5'])
+    expect(header).toEqual(['', 'Hallux', 'R2', 'R3', 'R4', 'Quintus'])
 
     const rows = wrapper.findAll('.toes-row[role="group"]')
     expect(rows.map((row) => row.find('.toes-side').text())).toEqual(['Pied gauche', 'Pied droit'])
 
     for (const [index, side] of ['left', 'right'].entries()) {
       for (let toe = 1; toe <= 5; toe++) {
-        // chaque case est dans la ligne de son pied, avec un intitulé accessible
+        // chaque case est dans la ligne de son pied (champ de l'API inchangé : leftToeR1…)
         expect(rows[index].find(`#${side}ToeR${toe}`).exists()).toBe(true)
-        expect(wrapper.find(`label[for="${side}ToeR${toe}"]`).text()).toBe(`Orteil R${toe}`)
       }
+      // nom visible sur mobile et intitulé pour le lecteur d'écran
+      const names = rows[index].findAll('.toe-name').map((name) => name.text())
+      expect(names).toEqual(['Hallux', 'R2', 'R3', 'R4', 'Quintus'])
+      const ariaLabels = rows[index].findAll('input').map((input) => input.attributes('aria-label'))
+      expect(ariaLabels).toEqual(['Hallux', 'Orteil R2', 'Orteil R3', 'Orteil R4', 'Quintus'])
       expect(wrapper.find(`textarea#${side}ToesComment`).exists()).toBe(true)
     }
     expect(wrapper.find('label[for="leftToesComment"]').text()).toBe('Commentaire pied gauche')

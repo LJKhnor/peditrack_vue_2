@@ -217,8 +217,10 @@ describe('PatientDetail', () => {
       leftToesComment: 'Contrôle dans 1 mois',
       rightToeR5: 'Ongle épaissi'
     })
-    expect(fields['Orteils pied gauche']).toBe('R1 : Incarné bord interne · Contrôle dans 1 mois')
-    expect(fields['Orteils pied droit']).toBe('R5 : Ongle épaissi')
+    expect(fields['Orteils pied gauche']).toBe(
+      'Hallux : Incarné bord interne · Contrôle dans 1 mois'
+    )
+    expect(fields['Orteils pied droit']).toBe('Quintus : Ongle épaissi')
   })
 
   it('shows the prosthesis sides', () => {

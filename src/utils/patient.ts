@@ -77,12 +77,28 @@ export function patientAlerts(health: AlertSource | null | undefined): PatientAl
 
 export type FootSide = 'left' | 'right'
 export const TOES = [1, 2, 3, 4, 5] as const
+export type Toe = (typeof TOES)[number]
 
-// Notes des orteils renseignés d'un pied puis son commentaire, ex. « R1 : incarné · R5 : épaissi »
+// Nom affiché de chaque orteil : le gros orteil (R1) et le petit orteil (R5) par leur nom, les
+// autres par leur numéro. Les champs de l'API gardent R1…R5 (`leftToeR1`…).
+export const TOE_LABELS: Record<Toe, string> = {
+  1: 'Hallux',
+  2: 'R2',
+  3: 'R3',
+  4: 'R4',
+  5: 'Quintus'
+}
+
+// Intitulé pour le lecteur d'écran : « Hallux », mais « Orteil R2 » (« R2 » seul ne dit rien)
+export function toeAccessibleLabel(toe: Toe): string {
+  return toe === 1 || toe === 5 ? TOE_LABELS[toe] : `Orteil ${TOE_LABELS[toe]}`
+}
+
+// Notes des orteils renseignés d'un pied puis son commentaire, ex. « Hallux : incarné · R3 : mycose »
 export function toesSummary(health: Partial<Health>, side: FootSide): string | null {
   const parts: string[] = TOES.flatMap((toe) => {
     const note = health[`${side}ToeR${toe}`]?.trim()
-    return note ? [`R${toe} : ${note}`] : []
+    return note ? [`${TOE_LABELS[toe]} : ${note}`] : []
   })
   const comment = health[`${side}ToesComment`]?.trim()
   if (comment) parts.push(comment)

@@ -125,7 +125,13 @@
           </div>
           <div class="pf-field pf-field-wide">
             <label for="pf-comments">Commentaires</label>
-            <textarea id="pf-comments" v-model="form.comments" class="pf-input"></textarea>
+            <textarea
+              id="pf-comments"
+              v-model="form.comments"
+              v-autosize
+              rows="2"
+              class="pf-input"
+            ></textarea>
           </div>
         </div>
       </section>
@@ -151,6 +157,7 @@ import {
   type PatientFields
 } from '@/services/PatientService'
 import { findDuplicate, formatDate, fullName, toInputDate } from '@/utils/patient'
+import { vAutosize } from '@/directives/autosize'
 import '@/assets/patient-form.css'
 
 const OTHER_MUTUAL = '__other__'

@@ -74,14 +74,23 @@
     </div>
     <div class="info-block">
       <p>Commentaires</p>
-      <input class="info-block-input" type="text" id="comments" v-model="formData.comments" />
+      <textarea
+        class="info-block-input"
+        id="comments"
+        rows="2"
+        v-autosize
+        v-model="formData.comments"
+      ></textarea>
     </div>
   </div>
 </template>
 
 <script>
+import { vAutosize } from '@/directives/autosize'
+
 export default {
   name: 'PatientPersonnalInformations',
+  directives: { autosize: vAutosize },
   props: ['formData'],
   components: {},
   setup() {

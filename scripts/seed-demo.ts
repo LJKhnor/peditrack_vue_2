@@ -439,7 +439,7 @@ function buildMedical(age: number): Json {
   }
 }
 
-// Notes d'orteils (R1 = hallux … R5 = petit orteil), surtout quand une affection unguéale est notée
+// Notes d'orteils (R1 = hallux … R5 = quintus), surtout quand une affection unguéale est notée
 function buildToes(side: 'left' | 'right', hasNailCondition: boolean): Json {
   const toes: Json = {}
   for (let toe = 1; toe <= 5; toe++) {

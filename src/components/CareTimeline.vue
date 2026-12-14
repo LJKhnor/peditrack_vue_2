@@ -190,6 +190,8 @@ h3 {
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--color-text);
+  /* les zones de texte du soin gardent leurs retours à la ligne */
+  white-space: pre-line;
 }
 
 .timeline-details {
@@ -208,6 +210,7 @@ h3 {
 .timeline-details dd {
   margin: 0;
   color: var(--color-text);
+  white-space: pre-line;
 }
 
 .timeline-updated {

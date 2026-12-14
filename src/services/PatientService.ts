@@ -60,7 +60,7 @@ export interface MedicalFields {
   // (ignorée sinon par l'API)
   footDeformityComment: string | null
   nailConditionComment: string | null
-  // Observations par orteil (R1 = hallux … R5 = petit orteil) et commentaire, pour chaque pied
+  // Observations par orteil (R1 = hallux … R5 = quintus, voir TOE_LABELS) et commentaire par pied
   leftToeR1: string | null
   leftToeR2: string | null
   leftToeR3: string | null
