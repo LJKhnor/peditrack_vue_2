@@ -56,7 +56,9 @@ footer a:hover {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
   text-decoration: none;
 }
 
@@ -143,6 +145,25 @@ textarea.info-block-input {
 
 .info-block:has(> textarea) > p {
   padding-top: 0.4rem;
+}
+
+/* Sur téléphone, l'intitulé passe au-dessus et la zone prend toute la largeur : 30vw serait trop
+   étroit pour écrire une liste */
+@media (max-width: 640px) {
+  .info-block:has(> textarea) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .info-block:has(> textarea) > p {
+    width: auto;
+    padding-top: 0;
+  }
+
+  .info-block > textarea.info-block-input {
+    width: 100%;
+  }
 }
 
 option {

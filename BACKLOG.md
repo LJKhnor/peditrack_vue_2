@@ -44,39 +44,7 @@ Retours clients et idées à traiter, front et back confondus. Une entrée = un 
 
 ## En cours
 
-### B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin
-- Type : amélioration · Priorité : P2 · Taille : S · Zone : front · Personnes : 1 (dont 1 via
-  l'app)
-- Demandé par : V.L. (2026-12-06, app ; relancé le 2026-12-14, app)
-- Besoin : pouvoir écrire sur plusieurs lignes dans les champs de texte libre de la fiche de soin,
-  et retrouver ces retours à la ligne à l'affichage.
-- Retour du client : « Zone de texte encodable multilignes » ; relance : « Ajouter partout le fait
-  d'aller à la ligne (pour les listes) pas en texte continu »
-- Analyse : presque tous les champs libres sont des `<input type="text">` (seuls « Commentaire pied
-  gauche / droit » et « Commentaires » de la fenêtre « Modifier » sont déjà des zones de texte). Les
-  colonnes sont toutes en `TEXT` côté back : rien à changer côté serveur.
-  - champs qui passent en zone de texte (liste validée le 2026-12-06) :
-    - Soins Prodigués : Soins, Produits utilisés, Matériels utilisés, Blessures possibles, Conseils
-      donnés (`PatientCareProvidedInformations.vue`) ;
-    - Informations médicales : Allergies, Médicaments (`PatientMedicalHealthInformations.vue`),
-      et Maladies, Opérations quand B-015 les aura passés en texte ;
-    - Informations personnelles : Commentaires (`PatientPersonalInformations.vue`) ;
-    - Examen des pieds : Emplacement des remarques et les deux précisions « Autres »
-      (`PatientMedicalTypeInformations.vue`) ;
-  - restent sur une ligne : nom, téléphone, adresse, médecin, mutuelle, groupe et cases des orteils
-    (valeurs courtes, cases trop étroites) ;
-  - la zone s'agrandit à la frappe, 2 lignes au départ, redimensionnable à la main ; quelques lignes
-    de code partagées, pas de librairie (`field-sizing: content` n'est pas encore pris en charge par
-    tous les navigateurs) ;
-  - affichage : `white-space: pre-line` dans `PatientDetail` et `CareTimeline` pour garder les
-    retours à la ligne ;
-  - le futur « Remarque sur le soin » (B-003) suivra la même règle ;
-  - hors sujet (décidé le 2026-12-14) : les cases cochées restent affichées sur une ligne,
-    séparées par des virgules, dans la fiche ; la relance ne vise que la saisie.
-- Critères d'acceptation : sur téléphone et sur ordinateur, taper plusieurs lignes dans chacun des
-  champs listés, la zone s'agrandit ; après enregistrement, la fiche patient et l'historique des
-  soins affichent les retours à la ligne ; au soin suivant, les champs recopiés du soin précédent
-  (Allergies, Médicaments…) gardent leurs retours à la ligne.
+_Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
@@ -463,6 +431,8 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
   release (front et back), terminé le 2026-12-08, client prévenu non
 - B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus » : version à renseigner à la release
   (front seul), terminé le 2026-12-14, client prévenu non
+- B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin : version à renseigner à la
+  release (front seul), terminé le 2026-12-14, client prévenu non
 
 ## Écarté
 

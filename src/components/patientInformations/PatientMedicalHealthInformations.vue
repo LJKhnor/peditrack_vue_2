@@ -5,7 +5,6 @@
       <select
         name="select-group"
         class="info-block-input"
-        type="text"
         id="groupType"
         v-model="formData.groupType"
       >
@@ -18,7 +17,6 @@
       <select
         name="select-group"
         class="info-block-input"
-        type="text"
         id="diabeteType"
         v-model="formData.diabeteType"
       >
