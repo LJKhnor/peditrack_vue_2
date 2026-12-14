@@ -45,7 +45,8 @@ describe('PatientMedicalTypeInformations', () => {
     const { wrapper } = mountForm()
     const cards = wrapper.findAll('fieldset.exam-card')
     expect(cards.map((card) => card.find('legend').text())).toEqual([
-      'Peau et pieds',
+      'Peau',
+      'Pieds',
       'Transpiration',
       'Circulation',
       'Dermatoses',
@@ -59,13 +60,14 @@ describe('PatientMedicalTypeInformations', () => {
       false,
       false,
       false,
+      false,
       true,
       true,
       true,
       true
     ])
-    expect(cards[0].find('#skinType').exists()).toBe(true)
-    expect(cards[0].find('#footType').exists()).toBe(true)
+    expect(cards[0].find('input[name="skinTypes"]').exists()).toBe(true)
+    expect(cards[1].find('input[name="footTypes"]').exists()).toBe(true)
   })
 
   it('keeps the linked text field inside the card of its group', async () => {
@@ -80,14 +82,75 @@ describe('PatientMedicalTypeInformations', () => {
     expect(card('nailConditions').find('#nailConditionComment').exists()).toBe(true)
   })
 
-  it('offers every sweat, remark, circulation and dermatosis type as a checkbox', () => {
+  it('offers every skin, foot, sweat, remark, circulation and dermatosis type as a checkbox', () => {
     const { wrapper } = mountForm()
+    const options = (field: string) =>
+      wrapper
+        .findAll<HTMLInputElement>(`input[name="${field}"]`)
+        .map((input) => input.element.value)
+    expect(options('skinTypes')).toEqual(['Normale', 'Pâle', 'Cyanosée', 'Sèche', 'Grasse', 'Fine'])
+    expect(options('footTypes')).toEqual(['Creux', 'Plat', 'Grec', 'Egyptien', 'Carré', 'Normal'])
     expect(wrapper.findAll('input[name="sweatTypes"]')).toHaveLength(4)
-    expect(wrapper.findAll('input[name="remarkTypes"]')).toHaveLength(4)
-    expect(wrapper.findAll('input[name="circulationTypes"]')).toHaveLength(5)
+    expect(options('remarkTypes')).toEqual([
+      'Cors',
+      'Durillons',
+      'Crevasses',
+      'Phlyctènes',
+      'Cicatrice'
+    ])
+    expect(options('circulationTypes')).toEqual([
+      'Normale',
+      'Pieds froids',
+      'Varicosités',
+      'Pieds bleutés',
+      'Rougeurs',
+      'Œdèmes'
+    ])
     expect(wrapper.findAll('input[name="dermatosisTypes"]')).toHaveLength(4)
-    // plus de liste déroulante pour ces champs
-    expect(wrapper.findAll('select')).toHaveLength(2)
+    // plus aucune liste déroulante
+    expect(wrapper.findAll('select')).toHaveLength(0)
+  })
+
+  it('selects several skin and foot types, in the order of the options', async () => {
+    const { wrapper, formData } = mountForm()
+
+    await checkbox(wrapper, 'skinTypes', 'Fine').setValue(true)
+    await checkbox(wrapper, 'skinTypes', 'Sèche').setValue(true)
+    await checkbox(wrapper, 'footTypes', 'Grec').setValue(true)
+    await checkbox(wrapper, 'footTypes', 'Plat').setValue(true)
+    expect(formData.skinTypes).toEqual(['Sèche', 'Fine'])
+    expect(formData.footTypes).toEqual(['Plat', 'Grec'])
+  })
+
+  it('never combines a normal skin, foot or circulation with another value', async () => {
+    const { wrapper, formData } = mountForm({
+      skinTypes: ['Sèche', 'Fine'],
+      footTypes: ['Plat', 'Grec'],
+      circulationTypes: ['Pieds froids']
+    })
+
+    await checkbox(wrapper, 'skinTypes', 'Normale').setValue(true)
+    await checkbox(wrapper, 'footTypes', 'Normal').setValue(true)
+    await checkbox(wrapper, 'circulationTypes', 'Normale').setValue(true)
+    expect(formData.skinTypes).toEqual(['Normale'])
+    expect(formData.footTypes).toEqual(['Normal'])
+    expect(formData.circulationTypes).toEqual(['Normale'])
+    expect(checkedOptions(wrapper, 'footTypes')).toEqual(['Normal'])
+
+    await checkbox(wrapper, 'skinTypes', 'Pâle').setValue(true)
+    await checkbox(wrapper, 'footTypes', 'Creux').setValue(true)
+    await checkbox(wrapper, 'circulationTypes', 'Œdèmes').setValue(true)
+    expect(formData.skinTypes).toEqual(['Pâle'])
+    expect(formData.footTypes).toEqual(['Creux'])
+    expect(formData.circulationTypes).toEqual(['Œdèmes'])
+  })
+
+  it('asks for the location of a scar like any other remark', async () => {
+    const { wrapper, formData } = mountForm()
+    await checkbox(wrapper, 'remarkTypes', 'Cicatrice').setValue(true)
+    await wrapper.find('#remarkLocation').setValue('Talon droit')
+    expect(formData.remarkTypes).toEqual(['Cicatrice'])
+    expect(formData.remarkLocation).toBe('Talon droit')
   })
 
   it('selects several values of each new multiple choice, in the order of the options', async () => {

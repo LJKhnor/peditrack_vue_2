@@ -48,43 +48,6 @@ _Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
-### B-013 · Circulation : ajouter « Normale »
-- Type : amélioration · Priorité : P2 · Taille : S · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-14, app)
-- Besoin : dans l'examen des pieds, pouvoir noter une circulation normale.
-- Retour du client : « Et dans circulation rajouter normale »
-- Analyse : la circulation propose 5 cases (Pieds froids, Varicosités, Pieds bleutés, Rougeurs,
-  Œdèmes), `CIRCULATION_TYPES` dans `src/constants/patientOptions.ts`, enum `CirculationType`
-  côté back.
-  - back : valeur `NORMAL` (« Normale ») dans `CirculationType` ; la table de liaison
-    `health_circulation` stocke le nom de la constante, pas de migration ;
-  - front : « Normale » dans `CIRCULATION_TYPES`, exclusive comme pour la transpiration (option
-    `exclusive` de `multiChoices` dans `PatientMedicalTypeInformations.vue`) ;
-  - pas dans les statistiques (le profil clinique ne montre pas la circulation) ;
-  - mêmes fichiers que B-012 et B-014 : à traiter dans le même jalon ;
-  - déploiement : back puis front.
-- Critères d'acceptation : cocher « Normale » décoche les autres cases et inversement ; la fiche
-  patient affiche « Normale » ; le soin suivant la reprend.
-
-### B-014 · Remarques : ajouter « Cicatrice »
-- Type : amélioration · Priorité : P2 · Taille : S · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-14, app)
-- Besoin : dans l'examen des pieds, pouvoir cocher une cicatrice dans les remarques.
-- Retour du client : « Dans onglet 2 remarques rajouté "cicatrice" »
-- Analyse : les remarques proposent Cors, Durillons, Crevasses, Phlyctènes (`REMARK_TYPES`, enum
-  `RemarkType` côté back).
-  - back : valeur `SCAR` (« Cicatrice ») dans `RemarkType` ; table de liaison `health_remark`,
-    pas de migration ; les statistiques du profil clinique parcourent les valeurs de l'enum, la
-    cicatrice y apparaît sans travail en plus ;
-  - front : « Cicatrice » dans `REMARK_TYPES` ; cocher une remarque ouvre déjà le champ
-    « Emplacement » ;
-  - mêmes fichiers que B-012 et B-013 : à traiter dans le même jalon ;
-  - déploiement : back puis front.
-- Critères d'acceptation : cocher « Cicatrice » et noter son emplacement ; la fiche patient les
-  affiche ; Statistiques → Profil clinique compte les cicatrices dans les remarques.
-
 ### B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
@@ -139,41 +102,6 @@ _Aucune entrée._
   « Modifier », les deux s'affichent dans la fiche ; vider la provenance fonctionne ; les
   statistiques montrent la répartition par provenance avec les « Non renseignée » ; un ancien
   patient garde son « Conseillé par ».
-
-### B-012 · Type de peau en choix multiple, avec « Fine »
-- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-08, app ; relancé le 2026-12-14, app)
-- Besoin : dans l'examen des pieds, ajouter « Fine » aux types de peau et pouvoir en cocher
-  plusieurs (une peau fine est souvent aussi sèche ou pâle) ; corriger « Pale » en « Pâle ».
-- Retour du client : « Rajouter option peaufine dans différents types de peaux » (lu « peau
-  fine »)
-- Analyse : aujourd'hui « Peau » est une liste déroulante à un seul choix (Normale, Pale, Cyanosée,
-  Sèche, Grasse), dans la carte « Peau et pieds » de `PatientMedicalTypeInformations.vue` ; enum
-  `SkinType` côté back, colonne `health.skin` (nom de la constante). Choix validés le 2026-12-08 :
-  choix multiple, « Pale » devient « Pâle ». On suit le chemin de la transpiration (V1_17).
-  - back : valeur `THIN` (« Fine ») dans `SkinType`, libellé de `PALE` corrigé en « Pâle » (la
-    constante ne change pas, donc rien à reprendre en base) ; `Health.skinTypes`
-    (`@ElementCollection`, table `health_skin`) ; migration qui recopie les valeurs de
-    `health.skin` (sauf vide, `NONE` et `NULL`) puis supprime la colonne ; `skinTypes` dans
-    `HealthBodyDto` / `HealthDto` (`toEnumSet` / `labels`), `skinType` retiré de l'API ; création
-    et modification d'un soin (`applyBody`, B-010) ; export admin sans travail en plus ;
-  - `HealthDtoFactory` affiche aujourd'hui « Normale » quand la colonne est `NULL` : la migration
-    ne crée pas de valeur pour ces fiches, qui n'afficheront plus de type de peau (validé le
-    2026-12-08, personne n'avait choisi « Normale ») ;
-  - front : `skinTypes` dans `Health` (`PatientService.ts`), `SKIN_TYPES` avec « Pâle » et
-    « Fine » ; « Peau » devient une carte de cases à cocher dans `multiChoices`, « Normale »
-    exclusive comme pour la transpiration ; la carte « Peau et pieds » ne garde que « Pieds »
-    (titre et place des demi-cartes à revoir pour garder les paires) ; affichage dans
-    `PatientDetail` (« Type de peau : Sèche, Fine ») ; `toNewCareForm` recopie la liste ; tests
-    du composant et `scripts/seed-demo.ts` à adapter ;
-  - mêmes fichiers que B-013 et B-014 : à traiter dans le même jalon ;
-  - déploiement : back puis front, comme pour la transpiration.
-- Critères d'acceptation : cocher « Sèche » et « Fine » dans un soin, la fiche patient affiche les
-  deux ; cocher « Normale » décoche les autres ; le soin suivant reprend les cases cochées ;
-  « Modifier le soin » les montre et les change ; « Pâle » s'affiche avec l'accent ; un ancien soin
-  garde son type de peau, une seule case cochée ; un ancien soin sans type de peau n'affiche plus
-  « Normale ».
 
 ### B-015 · Maladies et Opérations : texte libre au lieu d'oui / non
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
@@ -433,6 +361,12 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
   (front seul), terminé le 2026-12-14, client prévenu non
 - B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin : version à renseigner à la
   release (front seul), terminé le 2026-12-14, client prévenu non
+- B-013 · Circulation : ajouter « Normale » : version à renseigner à la release (front et back),
+  terminé le 2026-12-14, client prévenu non
+- B-014 · Remarques : ajouter « Cicatrice » : version à renseigner à la release (front et back),
+  terminé le 2026-12-14, client prévenu non
+- B-012 · Types de peau et de pied en choix multiple, avec « Fine » : version à renseigner à la
+  release (front et back), terminé le 2026-12-14, client prévenu non
 
 ## Écarté
 

@@ -198,6 +198,26 @@ describe('PatientDetail', () => {
     expect(fields['Dermatoses']).toBe('—')
   })
 
+  it('lists several skin and foot types', () => {
+    const fields = mountDetail({
+      skinTypes: ['Pâle', 'Sèche', 'Fine'],
+      footTypes: ['Plat', 'Grec']
+    })
+    expect(fields['Type de peau']).toBe('Pâle, Sèche, Fine')
+    expect(fields['Type pied']).toBe('Plat, Grec')
+    expect(mountDetail({ skinTypes: [], footTypes: [] })['Type de peau']).toBe('—')
+  })
+
+  it('shows a normal circulation and a scar among the remarks', () => {
+    const fields = mountDetail({
+      circulationTypes: ['Normale'],
+      remarkTypes: ['Cors', 'Cicatrice'],
+      remarkLocation: 'talon droit'
+    })
+    expect(fields['Circulation']).toBe('Normale')
+    expect(fields['Remarques']).toBe('Cors, Cicatrice — emplacement : talon droit')
+  })
+
   it('follows the remarks with their location', () => {
     const fields = mountDetail({
       remarkTypes: ['Cors', 'Durillons'],

@@ -390,6 +390,23 @@ function buildMedical(age: number): Json {
   const hasOther = (sides: { left: string[]; right: string[] }) =>
     [...sides.left, ...sides.right].includes(OTHER_OPTION)
   // « Normale » n'est jamais combinée à une autre transpiration
+  // Peau : souvent un seul type, parfois deux (fine et sèche…), « Normale » toujours seule
+  const skinTypes = chance(0.7)
+    ? chance(0.25)
+      ? pickSome(
+          SKIN_TYPES.filter((type) => type !== 'Normale'),
+          2
+        )
+      : [pick(SKIN_TYPES)]
+    : []
+  // Pieds : « Normal » toujours seul ; sinon une voûte (creux, plat), parfois avec une forme
+  // d'orteils (grec, égyptien, carré)
+  const footPicks = !chance(0.6)
+    ? []
+    : chance(0.3)
+      ? ['Normal']
+      : [pick(['Creux', 'Plat']), ...(chance(0.15) ? [pick(['Grec', 'Egyptien', 'Carré'])] : [])]
+  const footTypes = FOOT_TYPES.filter((type) => footPicks.includes(type))
   const sweatTypes = chance(0.5)
     ? chance(0.2)
       ? pickSome(
@@ -418,8 +435,8 @@ function buildMedical(age: number): Json {
     hasRecentOperations: chance(0.05),
     allergies: maybe(0.15, () => pick(ALLERGIES)),
     drugs: drugs.length ? drugs.join(', ') : null,
-    skinType: maybe(0.7, () => pick(SKIN_TYPES)),
-    footType: maybe(0.6, () => pick(FOOT_TYPES)),
+    skinTypes,
+    footTypes,
     sweatTypes,
     remarkTypes,
     remarkLocation: remarkTypes.length && chance(0.7) ? pick(REMARK_LOCATIONS) : null,
@@ -463,6 +480,7 @@ function buildCare(medical: Json, date: Date): Json {
   if (remarks.includes('Durillons')) acts.push('dégraissage des durillons plantaires')
   if (remarks.includes('Crevasses')) acts.push('soin des crevasses talonnières')
   if (remarks.includes('Phlyctènes')) acts.push('protection des phlyctènes')
+  if (remarks.includes('Cicatrice')) acts.push('hydratation de la cicatrice')
   if (nails.includes('Ongles incarnés')) acts.push(`soin d'ongle incarné, hallux ${side()}`)
   if (nails.includes('Onycomychoses')) acts.push('meulage des ongles mycosés')
   if (nails.includes('Onychogryphoses')) acts.push("réduction d'onychogryphose")
@@ -474,7 +492,7 @@ function buildCare(medical: Json, date: Date): Json {
 
   const advice = medical.diabeteType
     ? 'Inspecter les pieds chaque jour, ne jamais marcher pieds nus'
-    : medical.skinType === 'Sèche'
+    : ((medical.skinTypes ?? []) as string[]).includes('Sèche')
       ? 'Hydrater les pieds quotidiennement'
       : pick([
           'Porter des chaussures larges et souples',

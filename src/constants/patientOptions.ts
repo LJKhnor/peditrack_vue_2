@@ -4,13 +4,18 @@
 export const GROUP_TYPES = [1, 2, 3, 4]
 export const DIABETE_TYPES = [1, 2]
 
-export const SKIN_TYPES = ['Normale', 'Pale', 'Cyanosée', 'Sèche', 'Grasse']
-export const FOOT_TYPES = ['Creux', 'Plat', 'Grec', 'Egyptien', 'Carré', 'Normal']
-// « Normale » ne se combine avec aucun autre type de transpiration (option exclusive du formulaire)
+// « Normale » (peau, transpiration, circulation) et « Normal » (pieds) ne se combinent avec aucune
+// autre valeur de leur liste (option exclusive du formulaire)
+export const NORMAL_SKIN = 'Normale'
+export const SKIN_TYPES = [NORMAL_SKIN, 'Pâle', 'Cyanosée', 'Sèche', 'Grasse', 'Fine']
+export const NORMAL_FOOT = 'Normal'
+export const FOOT_TYPES = ['Creux', 'Plat', 'Grec', 'Egyptien', 'Carré', NORMAL_FOOT]
 export const NORMAL_SWEAT = 'Normale'
 export const SWEAT_TYPES = ['Hyperhidrose', 'Anhidrose', 'Bromidrose', NORMAL_SWEAT]
-export const REMARK_TYPES = ['Cors', 'Durillons', 'Crevasses', 'Phlyctènes']
+export const REMARK_TYPES = ['Cors', 'Durillons', 'Crevasses', 'Phlyctènes', 'Cicatrice']
+export const NORMAL_CIRCULATION = 'Normale'
 export const CIRCULATION_TYPES = [
+  NORMAL_CIRCULATION,
   'Pieds froids',
   'Varicosités',
   'Pieds bleutés',

@@ -38,10 +38,11 @@ export interface MedicalFields {
   hasRecentOperations: boolean
   allergies: string | null
   drugs: string | null
-  skinType: string | null
-  footType: string | null
-  // Choix multiples (labels de SWEAT_TYPES, REMARK_TYPES, CIRCULATION_TYPES, DERMATOSIS_TYPES,
-  // FOOT_DEFORMITY_TYPES, NAIL_CONDITION_TYPES), dans l'ordre des options, liste vide si aucun
+  // Choix multiples (labels de SKIN_TYPES, FOOT_TYPES, SWEAT_TYPES, REMARK_TYPES, CIRCULATION_TYPES,
+  // DERMATOSIS_TYPES, FOOT_DEFORMITY_TYPES, NAIL_CONDITION_TYPES), dans l'ordre des options, liste vide
+  // si aucun
+  skinTypes: string[]
+  footTypes: string[]
   sweatTypes: string[]
   remarkTypes: string[]
   // Emplacement des remarques, texte libre (ignoré par l'API sans remarque cochée)

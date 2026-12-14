@@ -320,7 +320,7 @@ const healthFields = computed(() => {
         h.footDeformityComment
       )
     },
-    { label: 'Type pied', value: displayContent(h.footType) },
+    { label: 'Type pied', value: withOtherComment(h.footTypes) },
     {
       label: 'Affections unguéales',
       value: perFootLabel(
@@ -334,7 +334,7 @@ const healthFields = computed(() => {
     { label: 'Orteils pied droit', value: toesSummary(h, 'right') ?? '—' },
     { label: 'Blessures possibles', value: displayContent(h.possibleWounds) },
     { label: 'Remarques', value: withLocation(h.remarkTypes, h.remarkLocation) },
-    { label: 'Type de peau', value: displayContent(h.skinType) },
+    { label: 'Type de peau', value: withOtherComment(h.skinTypes) },
     { label: 'Transpiration', value: withOtherComment(h.sweatTypes) }
   ]
 })

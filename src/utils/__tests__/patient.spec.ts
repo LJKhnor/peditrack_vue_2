@@ -198,6 +198,8 @@ describe('toNewCareForm', () => {
     leftFootDeformityTypes: ['Quintus varus'],
     rightNailConditionTypes: ['Ongles incarnés'],
     circulationTypes: ['Pieds froids', 'Œdèmes'],
+    skinTypes: ['Sèche', 'Fine'],
+    footTypes: ['Plat', 'Grec'],
     careDate: '2026-10-01T10:00:00Z',
     care: 'Coupe des ongles',
     usedProducts: 'Bétadine',
@@ -228,7 +230,9 @@ describe('toNewCareForm', () => {
       footDeformityTypes: ['Hallux valgus', 'Orteils en marteau'],
       leftFootDeformityTypes: ['Quintus varus'],
       rightNailConditionTypes: ['Ongles incarnés'],
-      circulationTypes: ['Pieds froids', 'Œdèmes']
+      circulationTypes: ['Pieds froids', 'Œdèmes'],
+      skinTypes: ['Sèche', 'Fine'],
+      footTypes: ['Plat', 'Grec']
     })
   })
 

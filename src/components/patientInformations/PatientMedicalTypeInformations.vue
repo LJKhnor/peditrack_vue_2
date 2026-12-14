@@ -4,41 +4,9 @@
        toute la largeur. Un champ lié (emplacement, précision « Autres ») reste dans la carte de son
        groupe -->
   <div class="exam-grid">
-    <fieldset class="exam-card">
-      <legend>Peau et pieds</legend>
-      <div class="field-row">
-        <label class="field-label" for="skinType">Peau</label>
-        <select
-          name="select-skin"
-          class="info-block-input"
-          id="skinType"
-          v-model="formData.skinType"
-        >
-          <option></option>
-          <option v-for="skinType in skinTypes" :value="skinType" :key="skinType">
-            {{ skinType }}
-          </option>
-        </select>
-      </div>
-      <div class="field-row">
-        <label class="field-label" for="footType">Pieds</label>
-        <select
-          name="select-foot"
-          class="info-block-input"
-          id="footType"
-          v-model="formData.footType"
-        >
-          <option></option>
-          <option v-for="footType in footTypes" :value="footType" :key="footType">
-            {{ footType }}
-          </option>
-        </select>
-      </div>
-    </fieldset>
-
-    <!-- Choix multiples : transpiration, circulation, dermatoses, remarques (avec leur emplacement
-         dès qu'une remarque est cochée), puis déformations du pied et affections unguéales,
-         encodées par pied, dont l'option « Autres » ouvre une précision -->
+    <!-- Choix multiples : peau, pieds, transpiration, circulation, dermatoses, remarques (avec leur
+         emplacement dès qu'une remarque est cochée), puis déformations du pied et affections
+         unguéales, encodées par pied, dont l'option « Autres » ouvre une précision -->
     <fieldset
       v-for="group in multiChoices"
       :key="group.id"
@@ -147,6 +115,9 @@ import {
   FOOT_DEFORMITY_TYPES,
   FOOT_TYPES,
   NAIL_CONDITION_TYPES,
+  NORMAL_CIRCULATION,
+  NORMAL_FOOT,
+  NORMAL_SKIN,
   NORMAL_SWEAT,
   OTHER_OPTION,
   REMARK_TYPES,
@@ -228,11 +199,16 @@ export default {
       rowOptions,
       showComment,
       toggle,
-      // Ordre des cartes : les demi-cartes vont par paires (transpiration à côté de « Peau et
-      // pieds », circulation à côté des dermatoses), puis les cartes pleine largeur
+      // Ordre des cartes : les demi-cartes vont par paires (peau à côté des pieds, transpiration à
+      // côté de la circulation ; les dermatoses restent seules sur leur ligne), puis les cartes
+      // pleine largeur
       multiChoices: [
+        single('skinTypes', 'Peau', SKIN_TYPES, { exclusive: [NORMAL_SKIN] }),
+        single('footTypes', 'Pieds', FOOT_TYPES, { exclusive: [NORMAL_FOOT] }),
         single('sweatTypes', 'Transpiration', SWEAT_TYPES, { exclusive: [NORMAL_SWEAT] }),
-        single('circulationTypes', 'Circulation', CIRCULATION_TYPES),
+        single('circulationTypes', 'Circulation', CIRCULATION_TYPES, {
+          exclusive: [NORMAL_CIRCULATION]
+        }),
         single('dermatosisTypes', 'Dermatoses', DERMATOSIS_TYPES),
         single('remarkTypes', 'Remarques', REMARK_TYPES, {
           wide: true,
@@ -264,8 +240,6 @@ export default {
           { commentField: 'nailConditionComment', commentLabel: "Précisez l'affection" }
         )
       ],
-      skinTypes: SKIN_TYPES,
-      footTypes: FOOT_TYPES,
       toes: TOES,
       toeLabels: TOE_LABELS,
       toeAccessibleLabel,
@@ -317,25 +291,6 @@ export default {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-/* Carte « Peau et pieds » : intitulé court à gauche, liste déroulante à droite */
-.field-row {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  align-items: center;
-  column-gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-
-.field-label {
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.field-row .info-block-input {
-  width: 100%;
-  max-width: 24rem;
 }
 
 /* Champ lié au groupe (emplacement, précision « Autres »), sous les boutons */
@@ -517,7 +472,6 @@ export default {
     padding: 0.5rem 0.75rem 0.75rem;
   }
 
-  .field-row .info-block-input,
   .card-field .info-block-input {
     max-width: none;
   }
