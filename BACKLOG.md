@@ -48,29 +48,6 @@ _Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
-### B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués
-- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-06, app)
-- Besoin : dans l'onglet « Soins Prodigués », un champ texte libre « Remarque sur le soin » pour
-  noter une remarque sur le soin du jour, vide à chaque nouveau soin.
-- Retour du client : « Dans l'onglet soin prodigué rajouter une case "remarque" »
-- Analyse : l'onglet a Date, Soins, Produits utilisés, Matériels utilisés, Blessures possibles et
-  Conseils donnés (`PatientCareProvidedInformations.vue`), pas de champ libre. Deux champs proches
-  ne conviennent pas : « Commentaires » (informations personnelles, une note sur le patient qui ne
-  change pas d'un soin à l'autre) et « Remarques » de l'examen des pieds (cases à cocher et
-  emplacement) ; d'où le libellé « Remarque sur le soin », choisi pour ne pas les confondre.
-  - back : un champ `careRemark` sur la fiche santé, colonne `TEXT` chiffrée
-    (`EncryptedStringConverter`), nouvelle migration ; présent dans l'export admin sans travail en
-    plus (`PatientRecordDto`) ;
-  - front : type `Health` (`PatientService.ts`), zone de texte sur plusieurs lignes dans l'onglet,
-    ajout à `CARE_FIELDS` (`src/utils/patient.ts`) pour que `toNewCareForm` le laisse vide,
-    affichage dans `PatientDetail` et `CareTimeline` ;
-  - modifiable aussi par la modification d'un soin (`PUT /patients/{id}/health/{healthId}`, B-010).
-- Critères d'acceptation : encoder un soin avec une remarque, elle s'affiche dans la fiche et dans
-  l'historique des soins ; le soin suivant s'ouvre avec la remarque vide ; un ancien soin sans
-  remarque s'affiche normalement ; en base, la colonne est chiffrée.
-
 ### B-005 · Provenance du patient (réseau, site, médecin…) et statistiques
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
@@ -367,6 +344,8 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
   terminé le 2026-12-14, client prévenu non
 - B-012 · Types de peau et de pied en choix multiple, avec « Fine » : version à renseigner à la
   release (front et back), terminé le 2026-12-14, client prévenu non
+- B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués : version à renseigner à
+  la release (front et back), terminé le 2026-12-14, client prévenu non
 
 ## Écarté
 

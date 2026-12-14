@@ -28,6 +28,8 @@
             <dd>{{ displayContent(entry.possibleWounds) }}</dd>
             <dt>Conseils donnés</dt>
             <dd>{{ displayContent(entry.advice) }}</dd>
+            <dt>Remarque sur le soin</dt>
+            <dd>{{ displayContent(entry.careRemark) }}</dd>
           </dl>
           <!-- Actions dans le détail déplié, pas dans le <summary> (un bouton dans un summary
                ouvrirait / fermerait le soin au clic) -->
@@ -66,6 +68,7 @@ export interface CareEntry {
   usedTools?: string | null
   possibleWounds?: string | null
   advice?: string | null
+  careRemark?: string | null
 }
 
 // deletable : affiche « Supprimer » sur chaque soin (la confirmation est faite par le parent)

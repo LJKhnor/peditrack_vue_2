@@ -16,7 +16,8 @@ const cases = [
       'used-product': 'usedProducts',
       'used-stuff': 'usedTools',
       'possible-wounds': 'possibleWounds',
-      advices: 'advice'
+      advices: 'advice',
+      'care-remark': 'careRemark'
     }
   },
   {

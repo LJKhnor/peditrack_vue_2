@@ -63,6 +63,27 @@ describe('CareTimeline', () => {
     expect(wrapper.findAllComponents(RouterLinkStub)).toHaveLength(0)
   })
 
+  it('shows the care remark, and a dash for a care without one', () => {
+    const wrapper = mount(CareTimeline, {
+      props: {
+        history: [
+          { id: 1, careDate: '2024-01-10T00:00:00Z', care: 'Coupe' },
+          {
+            id: 2,
+            careDate: '2024-03-05T00:00:00Z',
+            care: 'Cors',
+            careRemark: 'Patient pressé,\nsoin écourté'
+          }
+        ]
+      }
+    })
+    const remarks = wrapper.findAll('.timeline-details').map((details) => {
+      const terms = details.findAll('dt').map((dt) => dt.text())
+      return details.findAll('dd')[terms.indexOf('Remarque sur le soin')].element.textContent
+    })
+    expect(remarks).toEqual(['Patient pressé,\nsoin écourté', '—'])
+  })
+
   it('mentions when a care was modified', () => {
     const wrapper = mount(CareTimeline, {
       props: {

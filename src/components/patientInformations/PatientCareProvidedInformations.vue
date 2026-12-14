@@ -54,6 +54,16 @@
         v-model="formData.advice"
       ></textarea>
     </div>
+    <div class="info-block">
+      <p>Remarque sur le soin</p>
+      <textarea
+        class="info-block-input"
+        id="care-remark"
+        rows="2"
+        v-autosize
+        v-model="formData.careRemark"
+      ></textarea>
+    </div>
   </div>
 </template>
 

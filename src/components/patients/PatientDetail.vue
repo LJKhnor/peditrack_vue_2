@@ -309,6 +309,7 @@ const healthFields = computed(() => {
     { label: 'Maladies', value: yesNo(h.hasRecentDiseases) },
     { label: 'Opérations', value: yesNo(h.hasRecentOperations) },
     { label: 'Conseils', value: displayContent(h.advice) },
+    { label: 'Remarque sur le soin', value: displayContent(h.careRemark) },
     { label: 'Circulation', value: withOtherComment(h.circulationTypes) },
     { label: 'Dermatoses', value: withOtherComment(h.dermatosisTypes) },
     {

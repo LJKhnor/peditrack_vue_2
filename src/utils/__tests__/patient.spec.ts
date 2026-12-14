@@ -173,12 +173,14 @@ describe('toEditCareForm', () => {
       careDate: '2024-03-05T00:00:00Z',
       care: 'Soin des cors',
       advice: 'Chaussures larges',
+      careRemark: 'Patient pressé',
       remarkTypes: ['Cors'],
       diabeteType: 2
     })
     expect(form).toEqual({
       care: 'Soin des cors',
       advice: 'Chaussures larges',
+      careRemark: 'Patient pressé',
       remarkTypes: ['Cors'],
       diabeteType: 2,
       date: toInputDate('2024-03-05T00:00:00Z')
@@ -205,7 +207,8 @@ describe('toNewCareForm', () => {
     usedProducts: 'Bétadine',
     usedTools: 'Pince',
     possibleWounds: 'Aucune',
-    advice: 'Chaussures larges'
+    advice: 'Chaussures larges',
+    careRemark: 'Patient pressé'
   }
 
   it('starts the care provided from a blank page, dated today', () => {
@@ -216,6 +219,7 @@ describe('toNewCareForm', () => {
       usedTools: '',
       possibleWounds: '',
       advice: '',
+      careRemark: '',
       date: '2026-11-03'
     })
   })

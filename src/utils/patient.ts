@@ -106,7 +106,14 @@ export function toesSummary(health: Partial<Health>, side: FootSide): string | n
 }
 
 // Champs « Soins prodigués » : propres à chaque séance, ils ne sont pas repris du soin précédent
-const CARE_FIELDS = ['care', 'usedProducts', 'usedTools', 'possibleWounds', 'advice'] as const
+const CARE_FIELDS = [
+  'care',
+  'usedProducts',
+  'usedTools',
+  'possibleWounds',
+  'advice',
+  'careRemark'
+] as const
 
 // Formulaire « Encoder le soin » : informations personnelles et médicales reprises de la dernière
 // fiche (sans son id : c'est un nouveau soin), soins prodigués vides et soin daté du jour

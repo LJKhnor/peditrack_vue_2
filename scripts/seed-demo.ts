@@ -511,7 +511,10 @@ function buildCare(medical: Json, date: Date): Json {
           'Petite plaie au 5e orteil, pansement posé'
         ])
       : null,
-    advice: `${advice}. Prochain soin dans ${int(5, 10)} semaines.`
+    advice: `${advice}. Prochain soin dans ${int(5, 10)} semaines.`,
+    careRemark: chance(0.15)
+      ? pick(['Patient pressé, soin écourté', 'Arrivé en retard', 'Peau très sensible aujourd’hui'])
+      : null
   }
 }
 

@@ -87,6 +87,8 @@ export interface Health extends Partial<MedicalFields> {
   usedTools?: string | null
   possibleWounds?: string | null
   advice?: string | null
+  // remarque sur le soin du jour (B-003), vide à chaque nouveau soin
+  careRemark?: string | null
 }
 
 // Ligne de la liste des patients (GET /patients/summary) : informations personnelles, date du
