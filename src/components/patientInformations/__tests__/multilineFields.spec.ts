@@ -22,7 +22,12 @@ const cases = [
   },
   {
     component: PatientMedicalHealthInformations,
-    fields: { allergies: 'allergies', drugs: 'drugs' }
+    fields: {
+      allergies: 'allergies',
+      drugs: 'drugs',
+      recentDiseases: 'recentDiseases',
+      recentOperations: 'recentOperations'
+    }
   },
   { component: PatientPersonalInformations, fields: { comments: 'comments' } },
   {

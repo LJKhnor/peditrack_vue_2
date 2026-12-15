@@ -48,38 +48,6 @@ _Aucune entrée._
 
 ## Prêt (dans l'ordre de traitement)
 
-### B-015 · Maladies et Opérations : texte libre au lieu d'oui / non
-- Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
-  via l'app)
-- Demandé par : V.L. (2026-12-14, app)
-- Ordre : à livrer avec B-011 dans la release 1.4.0, décision de l'éditeur (2026-12-14), hors
-  règle de tri.
-- Besoin : dans les informations médicales, écrire les maladies et les opérations du patient en
-  texte libre, comme les allergies et les médicaments, au lieu d'un simple oui / non.
-- Retour du client : « Transformer opération et maladie en case à remplir (comme pour allergie et
-  médicaments) »
-- Analyse : aujourd'hui deux interrupteurs dans `PatientMedicalHealthInformations.vue`
-  (`hasRecentDiseases` / `hasRecentOperations`, colonnes `has_recent_diseases` /
-  `has_recent_operation`), affichés « Oui » / « Non » dans `PatientDetail`.
-  - back : deux champs `recentDiseases` / `recentOperations`, colonnes `TEXT` chiffrées
-    (`EncryptedStringConverter`), migration ; dans `HealthBodyDto`, `HealthDto`, création et
-    modification d'un soin (`applyBody`, B-010) ; export admin sans travail en plus ; les booléens
-    deviennent calculés : vrais quand le texte est rempli ;
-  - anciens soins (validé le 2026-12-14) : une colonne chiffrée ne se remplit pas par une migration
-    SQL, donc les anciens « Oui » ne deviennent pas du texte ; les booléens restent en base ; la
-    fiche affiche « Oui, sans précision » pour un ancien « Oui » sans texte ; « Encoder le soin »
-    affiche l'aide « À préciser (coché au soin précédent) » quand le soin repris avait « Oui » sans
-    texte ;
-  - front : `recentDiseases` / `recentOperations` dans `Health` (`PatientService.ts`), zones de
-    texte sur plusieurs lignes (même règle que B-004) à la place des interrupteurs, repris au soin
-    suivant par `toNewCareForm` comme les allergies ; affichage dans `PatientDetail` avec les
-    retours à la ligne ; tests et `scripts/seed-demo.ts` à adapter ;
-  - déploiement : back puis front.
-- Critères d'acceptation : écrire des maladies et des opérations sur plusieurs lignes, la fiche
-  les affiche avec les retours à la ligne ; le soin suivant les reprend ; « Modifier le soin » les
-  change ; un ancien soin avec « Oui » affiche « Oui, sans précision » et le soin suivant montre
-  l'aide « À préciser » ; en base, les colonnes sont chiffrées.
-
 ### B-002 · Dessiner et annoter des schémas de pieds dans la fiche de soin
 - Type : amélioration · Priorité : P2 · Taille : L · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
@@ -266,24 +234,26 @@ Question posée au client, ou décision attendue (budget, mesure…), avant de p
 
 Format : `B-000 · titre : version, date, client prévenu oui/non`.
 
-- B-010 · Modifier ou supprimer un soin passé depuis l'historique : version à renseigner à la
-  release (front et back), terminé le 2026-12-08, client prévenu non
-- B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus » : version à renseigner à la release
-  (front seul), terminé le 2026-12-14, client prévenu non
-- B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin : version à renseigner à la
-  release (front seul), terminé le 2026-12-14, client prévenu non
-- B-013 · Circulation : ajouter « Normale » : version à renseigner à la release (front et back),
-  terminé le 2026-12-14, client prévenu non
-- B-014 · Remarques : ajouter « Cicatrice » : version à renseigner à la release (front et back),
-  terminé le 2026-12-14, client prévenu non
-- B-012 · Types de peau et de pied en choix multiple, avec « Fine » : version à renseigner à la
-  release (front et back), terminé le 2026-12-14, client prévenu non
-- B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués : version à renseigner à
-  la release (front et back), terminé le 2026-12-14, client prévenu non
-- B-005 · Provenance du patient (réseau, site, médecin…) et statistiques : version à renseigner à
-  la release (front et back), terminé le 2026-12-14, client prévenu non
-- B-011 · Carte : repère du domicile de la praticienne à son adresse : version à renseigner à la
-  release (front et back), terminé le 2026-12-15, client prévenu non (idée de l'éditeur)
+- B-010 · Modifier ou supprimer un soin passé depuis l'historique : 1.4.0 (front et back, back non
+  versionné), terminé le 2026-12-08, client prévenu non
+- B-001 · Nommer les orteils R1 « Hallux » et R5 « Quintus » : 1.4.0 (front seul), terminé le
+  2026-12-14, client prévenu non
+- B-004 · Zones de texte sur plusieurs lignes dans la fiche de soin : 1.4.0 (front seul), terminé le
+  2026-12-14, client prévenu non
+- B-013 · Circulation : ajouter « Normale » : 1.4.0 (front et back, back non versionné), terminé le
+  2026-12-14, client prévenu non
+- B-014 · Remarques : ajouter « Cicatrice » : 1.4.0 (front et back, back non versionné), terminé le
+  2026-12-14, client prévenu non
+- B-012 · Types de peau et de pied en choix multiple, avec « Fine » : 1.4.0 (front et back, back non
+  versionné), terminé le 2026-12-14, client prévenu non
+- B-003 · Ajouter un champ « Remarque sur le soin » aux soins prodigués : 1.4.0 (front et back, back
+  non versionné), terminé le 2026-12-14, client prévenu non
+- B-005 · Provenance du patient (réseau, site, médecin…) et statistiques : 1.4.0 (front et back,
+  back non versionné), terminé le 2026-12-14, client prévenu non
+- B-011 · Carte : repère du domicile de la praticienne à son adresse : 1.4.0 (front et back, back
+  non versionné), terminé le 2026-12-15, client prévenu non (idée de l'éditeur)
+- B-015 · Maladies et Opérations : texte libre au lieu d'oui / non : 1.4.0 (front et back, back non
+  versionné), terminé le 2026-12-15, client prévenu non
 
 ## Écarté
 

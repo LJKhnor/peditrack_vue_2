@@ -230,6 +230,11 @@ function displayContent(value: string | null | undefined, fallback = '—') {
   return value == null || value === '' ? fallback : value
 }
 
+// Maladies / opérations sans texte : « Oui » coché avant le texte libre (B-015), ou rien
+function oldYes(value: boolean | undefined) {
+  return value ? 'Oui, sans précision' : '—'
+}
+
 function yesNo(value: boolean | undefined) {
   return value ? '✅' : '❌'
 }
@@ -306,8 +311,11 @@ const healthFields = computed(() => {
       label: 'Prothèse de genoux',
       value: prosthesisLabel(h.hasLeftKneeProsthesis, h.hasRightKneeProsthesis, h.hasKneeProsthesis)
     },
-    { label: 'Maladies', value: yesNo(h.hasRecentDiseases) },
-    { label: 'Opérations', value: yesNo(h.hasRecentOperations) },
+    { label: 'Maladies', value: displayContent(h.recentDiseases, oldYes(h.hasRecentDiseases)) },
+    {
+      label: 'Opérations',
+      value: displayContent(h.recentOperations, oldYes(h.hasRecentOperations))
+    },
     { label: 'Conseils', value: displayContent(h.advice) },
     { label: 'Remarque sur le soin', value: displayContent(h.careRemark) },
     { label: 'Circulation', value: withOtherComment(h.circulationTypes) },

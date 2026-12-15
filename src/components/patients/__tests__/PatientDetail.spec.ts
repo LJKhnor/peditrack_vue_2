@@ -243,6 +243,23 @@ describe('PatientDetail', () => {
     expect(fields['Orteils pied droit']).toBe('Quintus : Ongle épaissi')
   })
 
+  it('shows the recent diseases and operations as written', () => {
+    const fields = mountDetail({
+      recentDiseases: 'Grippe en octobre\nZona',
+      hasRecentDiseases: true,
+      recentOperations: null,
+      hasRecentOperations: false
+    })
+    expect(fields['Maladies']).toBe('Grippe en octobre\nZona')
+    expect(fields['Opérations']).toBe('—')
+  })
+
+  it('shows an old "yes" without text as "Oui, sans précision"', () => {
+    const fields = mountDetail({ hasRecentDiseases: true, hasRecentOperations: true })
+    expect(fields['Maladies']).toBe('Oui, sans précision')
+    expect(fields['Opérations']).toBe('Oui, sans précision')
+  })
+
   it('shows the prosthesis sides', () => {
     const fields = mountDetail({
       hasLeftHipProsthesis: true,

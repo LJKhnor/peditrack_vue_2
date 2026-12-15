@@ -259,6 +259,8 @@ const COMMENTS = [
   'Très anxieux lors des soins'
 ]
 const ALLERGIES = ['Latex', 'Pénicilline', 'Iode', 'Sparadrap', 'Nickel', 'Lanoline']
+const RECENT_DISEASES = ['Grippe', 'Covid', 'Zona', 'Bronchite', 'Pneumonie']
+const RECENT_OPERATIONS = ['Cataracte', 'Genou droit', 'Hanche gauche', 'Vésicule biliaire']
 const ANTICOAGULANTS = ['Xarelto', 'Eliquis', 'Sintrom']
 const TOE_NOTES = [
   'Incarné bord interne',
@@ -431,8 +433,9 @@ function buildMedical(age: number): Json {
     hasRightHipProsthesis: chance(age >= 65 ? 0.06 : 0.005),
     hasLeftKneeProsthesis: chance(age >= 65 ? 0.06 : 0.005),
     hasRightKneeProsthesis: chance(age >= 65 ? 0.06 : 0.005),
-    hasRecentDiseases: chance(0.05),
-    hasRecentOperations: chance(0.05),
+    // Texte libre (B-015) ; les booléens hasRecent… sont calculés par l'API
+    recentDiseases: maybe(0.05, () => pick(RECENT_DISEASES)),
+    recentOperations: maybe(0.05, () => pick(RECENT_OPERATIONS)),
     allergies: maybe(0.15, () => pick(ALLERGIES)),
     drugs: drugs.length ? drugs.join(', ') : null,
     skinTypes,

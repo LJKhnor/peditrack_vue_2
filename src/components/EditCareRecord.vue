@@ -15,7 +15,7 @@
           <Tab name="Informations médicales" value="medical" :activeTab="activeTab">
             <div class="container patient-infos">
               <h2 class="h2-patient">Informations médicales</h2>
-              <PatientMedicalHealthInformations :formData="formData" />
+              <PatientMedicalHealthInformations :formData="formData" editing />
             </div>
           </Tab>
           <Tab name="Examen des pieds" value="type" :activeTab="activeTab">

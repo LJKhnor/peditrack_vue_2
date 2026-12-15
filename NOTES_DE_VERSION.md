@@ -16,7 +16,7 @@ est en haut.
 
 ## Version 1.4.0 · à publier
 
-Contenu : B-001, B-003, B-004, B-005, B-010, B-011, B-012, B-013, B-014.
+Contenu : B-001, B-003, B-004, B-005, B-010, B-011, B-012, B-013, B-014, B-015.
 
 **Objet**
 
@@ -53,6 +53,8 @@ Examen des pieds
 - À savoir : une ancienne fiche où le type de peau ou de pied n'avait pas été choisi n'affiche plus « Normale » par défaut, mais un tiret.
 
 Saisie
+- Onglet « Informations médicales » : « Maladies » et « Opérations » ne sont plus des interrupteurs oui / non, mais des zones de texte comme les allergies et les médicaments. Ce que vous y écrivez est repris au soin suivant.
+- Une ancienne fiche où « Oui » était coché pour les maladies ou les opérations affiche « Oui, sans précision ». Au soin suivant, la zone vide indique « À préciser » : écrivez-y ce qu'il en est, sinon ce « Oui » n'est pas repris.
 - Onglet « Soins prodigués » : nouvelle zone « Remarque sur le soin », pour noter une remarque propre à la séance. Elle est vide à chaque nouveau soin, s'affiche dans la fiche du patient et dans l'historique des soins, et se corrige avec « Modifier ».
 - Les champs de texte libre (soins, produits, conseils, allergies, médicaments, commentaires…) acceptent plusieurs lignes et s'agrandissent pendant la frappe. Les retours à la ligne sont conservés dans la fiche et dans l'historique des soins.
 

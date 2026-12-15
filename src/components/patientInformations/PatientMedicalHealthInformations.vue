@@ -161,27 +161,25 @@
     </div>
     <div class="info-block">
       <p>Maladies</p>
-      <label class="switch">
-        <input
-          class="info-block-input"
-          type="checkbox"
-          id="hasRecentDiseases"
-          v-model="formData.hasRecentDiseases"
-        />
-        <span class="slider round"></span>
-      </label>
+      <textarea
+        class="info-block-input"
+        id="recentDiseases"
+        rows="2"
+        v-autosize
+        v-model="formData.recentDiseases"
+        :placeholder="toSpecify(formData.hasRecentDiseases, formData.recentDiseases)"
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Opérations</p>
-      <label class="switch">
-        <input
-          class="info-block-input"
-          type="checkbox"
-          id="hasRecentOperation"
-          v-model="formData.hasRecentOperations"
-        />
-        <span class="slider round"></span>
-      </label>
+      <textarea
+        class="info-block-input"
+        id="recentOperations"
+        rows="2"
+        v-autosize
+        v-model="formData.recentOperations"
+        :placeholder="toSpecify(formData.hasRecentOperations, formData.recentOperations)"
+      ></textarea>
     </div>
     <div class="info-block">
       <p>Allergies</p>
@@ -213,10 +211,19 @@ import { vAutosize } from '@/directives/autosize'
 export default {
   name: 'PatientMedicalHealthInformations',
   directives: { autosize: vAutosize },
-  props: ['formData'],
+  // editing : « Modifier le soin » (le formulaire est ce soin), sinon un nouveau soin repris du précédent
+  props: { formData: Object, editing: Boolean },
   components: {},
-  setup() {
-    return { groups: GROUP_TYPES, diabeteTypes: DIABETE_TYPES }
+  setup(props) {
+    // Maladies / opérations : un ancien « Oui » sans texte (soin antérieur au texte libre, B-015) est
+    // signalé dans la zone vide. Un nouveau soin ne le reprend pas ; « Modifier le soin » le garde.
+    const toSpecify = (oldYes, text) => {
+      if (!oldYes || text) return undefined
+      return props.editing
+        ? 'À préciser (« Oui » coché sans précision)'
+        : 'À préciser (coché au soin précédent)'
+    }
+    return { groups: GROUP_TYPES, diabeteTypes: DIABETE_TYPES, toSpecify }
   }
 }
 </script>

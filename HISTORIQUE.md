@@ -3,8 +3,9 @@
 Évolution des développements back et front depuis le premier commit, avec les allers-retours, les
 redondances et les incohérences repérés en chemin. Fichier versionné, tenu à jour à chaque release.
 
-- Dernière mise à jour : **2026-12-14** (front v1.3.0 + B-010 non publié, back v1.1.0 + B-010 non publié)
-- Constats ouverts : **9** sur 15
+- Dernière mise à jour : **2026-12-15** (release front v1.4.0 ; back déployé sans nouvelle version,
+  toujours v1.1.0, voir C-13)
+- Constats ouverts : **10** sur 16
 
 ## À quoi sert ce fichier, et à quoi il ne sert pas
 
@@ -58,7 +59,7 @@ retrouver le commit.
 | 7. Corrections et chiffrement | 2026-08 → 2026-10 | Chiffrement des données médicales | RDV désactivés, historique des soins | — |
 | 8. Contrat d'API, soin, statistiques | 2026-11 | Contrat d'API, schéma aligné, 11 migrations | Données, examen des pieds, statistiques, thème | 1.1.0 → 1.2.2 front, 1.0.0 → 1.1.0 back |
 | 9. Administration et abonnement | 2026-12-04 → 06 | Suspension, abonnement, clés, export | Page Administration, CGU, annonces | 1.3.0 front |
-| 10. Pilotage par le backlog | depuis 2026-12-06 | B-010 | B-010 | à venir |
+| 10. Pilotage par le backlog | depuis 2026-12-06 | B-010, B-012 à B-015, B-003, B-005, B-011, 6 migrations | Les mêmes, plus B-001 et B-004 | 1.4.0 front |
 
 ## Chronologie
 
@@ -218,13 +219,28 @@ Huit jalons, back puis front, déployés le 2026-12-06. Le back n'a pas reçu de
 - 2026-12-04 · front · Jalon 7 : CGU et politique de confidentialité.
 - 2026-12-06 · front · Jalon 8 : annonces par mail aux comptes actifs.
 
-### Phase 10 · Pilotage par le backlog (depuis le 6 décembre 2026)
+### Phase 10 · Pilotage par le backlog (depuis le 6 décembre 2026) · front 1.4.0
+
+Chaque besoin vient de `BACKLOG.md` (id B-xxx) et se livre en jalons, back puis front. Release
+1.4.0 le 2026-12-15 ; le back est déployé sans nouvelle version (voir C-13).
 
 - 2026-12-06 → 2026-12-07 · front · `BACKLOG.md` créé et trié.
 - 2026-12-08 · les deux · B-010 jalon 1 : suppression logique d'un soin (`V1_24`).
-- 2026-12-08 · les deux · B-010 jalon 2 : modification d'un soin (`V1_25`). Non publié ; le
-  `master` du back a 2 commits d'avance sur `origin`.
+- 2026-12-08 · les deux · B-010 jalon 2 : modification d'un soin (`V1_25`).
 - 2026-12-10 · front · B-012 ajouté au backlog.
+- 2026-12-14 · front · `HISTORIQUE.md` créé ; B-001 : orteils R1 « Hallux » et R5 « Quintus »
+  (84477a9).
+- 2026-12-14 · front · B-004 : zones de texte sur plusieurs lignes dans la fiche de soin (a7afd10).
+- 2026-12-14 · les deux · B-012, B-013, B-014 : peau et pieds en choix multiple (`V1_26`, qui
+  supprime les colonnes à valeur unique `health.skin` / `feet`), circulation « Normale », remarque
+  « Cicatrice » (voir C-09).
+- 2026-12-14 · les deux · B-003 : remarque sur le soin (`V1_27`).
+- 2026-12-14 · les deux · B-005 : provenance du patient (`V1_28`).
+- 2026-12-15 · les deux · B-011 : repère du domicile sur la carte, lu sur le compte (pas de
+  migration ; règle la dernière ligne de C-15).
+- 2026-12-15 · les deux · B-015 : maladies et opérations en texte libre (`V1_29`, voir C-16).
+- 2026-12-15 · front · Release 1.4.0 (B-001, B-003, B-004, B-005, B-010 à B-015) ; back déployé
+  sans nouvelle version.
 
 ## Constats
 
@@ -293,6 +309,8 @@ choix multiple (`V1_16`) ; 6 novembre : autres choix multiples (`V1_17`), puis t
 (`V1_18`). Il en reste des champs « côté non précisé » (`hasHipProsthesis`, `hasKneeProsthesis`,
 `footDeformityTypes`, `nailConditionTypes`) que le formulaire doit gérer à part. À confirmer
 comme assumé (données anciennes conservées) ou à reprendre (migration des anciennes valeurs).
+Suite le 14 décembre 2026 : peau et pieds passent à leur tour en choix multiple (B-012, `V1_26`),
+cette fois avec reprise des anciennes valeurs et suppression des colonnes à valeur unique.
 
 ### C-10 · Tests du back désactivés pour pouvoir déployer · dette · clos
 10 novembre 2025 (un test), 8 février 2026 (« disabled tests for prod deploy »), 8 mai 2026
@@ -310,10 +328,14 @@ peut-être partie) ? Le dépôt GitHub est-il privé ? (Côté front, les `.env`
 contenaient que l'URL de l'API.)
 
 ### C-13 · Versions front et back désalignées · incohérence · ouvert
-Front : 7 versions taguées (1.0.1 → 1.3.0). Back : 1.0.0 et 1.1.0 le même jour (3 novembre
-2026), puis plus rien alors que les statistiques, l'administration et B-010 y ont été livrés.
+Front : 8 versions taguées (1.0.1 → 1.4.0). Back : 1.0.0 et 1.1.0 le même jour (3 novembre
+2026), puis plus rien alors que les statistiques, l'administration et les entrées de la 1.4.0 y
+ont été livrés.
 `BACKLOG.md` demande la version front **et** back dans « Fait ». À décider : versionner le back
 à chaque livraison (son `scripts/release.sh` existe), ou une seule version commune.
+Point du 2026-12-15 (release 1.4.0) : le back n'est plus versionné pour le moment, parce qu'une
+version du back fait planter le service une fois déployé. Cause : à compléter. « Fait » note
+« back non versionné ».
 
 ### C-14 · Branches mortes dans le back · dette · ouvert
 `develop` (dernier commit le 9 mars 2026), `develop-for-deploy` (novembre 2025), `fix/auth`
@@ -326,6 +348,15 @@ CI se déclenche encore sur `develop`. Le travail se fait sur `master`.
 - `ag-grid-vue3` installé, plus utilisé depuis le 3 novembre 2026.
 - Store Pinia `counter.ts` (gabarit, jamais utilisé).
 - `vitest.config.ts.timestamp-….mjs`, fichier temporaire versionné le 28 février 2026.
-- Coordonnées de l'utilisateur : le back les géocode (`V1_4` en mars 2026, tâche planifiée en mai
+- ~~Coordonnées de l'utilisateur : le back les géocode (`V1_4` en mars 2026, tâche planifiée en mai
   2026) mais ne les renvoie pas (`UserDto`), si bien que la carte du front utilise toujours le
-  point par défaut. Travail back sans usage front : à brancher ou à retirer.
+  point par défaut.~~ Branché par B-011 (2026-12-15) : `UserDto` les renvoie, la carte les lit.
+
+### C-16 · Maladies et opérations : un booléen et un texte · redondance · ouvert
+Depuis `V1_0`, maladies et opérations récentes sont deux oui / non (`has_recent_diseases`,
+`has_recent_operation`). B-015 (`V1_29`, 2026-12-15) les remplace par du texte libre chiffré
+(`recent_diseases`, `recent_operations`), qu'une migration SQL ne peut pas remplir : les booléens
+restent en base, calculés à partir du texte, pour garder les anciens « Oui » (affichés « Oui, sans
+précision »). Décision validée dans le backlog le 2026-12-14. Les deux colonnes disent la même
+chose pour tout soin récent ; un « Oui » sans texte ne disparaît qu'au soin suivant. À confirmer
+comme assumé.

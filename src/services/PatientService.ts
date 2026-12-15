@@ -37,6 +37,11 @@ export interface MedicalFields {
   hasRightHipProsthesis: boolean
   hasLeftKneeProsthesis: boolean
   hasRightKneeProsthesis: boolean
+  // Maladies et opérations (B-015), texte libre ; null pour un soin antérieur
+  recentDiseases: string | null
+  recentOperations: string | null
+  // Calculés par l'API, non lus à l'envoi : vrais quand le texte est rempli. Vrai sans texte = ancien
+  // « Oui » (soin antérieur à B-015), gardé quand on modifie ce soin, pas repris par un nouveau soin
   hasRecentDiseases: boolean
   hasRecentOperations: boolean
   allergies: string | null

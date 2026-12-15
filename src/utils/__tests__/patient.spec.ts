@@ -202,6 +202,8 @@ describe('toNewCareForm', () => {
     circulationTypes: ['Pieds froids', 'Œdèmes'],
     skinTypes: ['Sèche', 'Fine'],
     footTypes: ['Plat', 'Grec'],
+    recentDiseases: 'Grippe en octobre',
+    recentOperations: 'Genou droit',
     careDate: '2026-10-01T10:00:00Z',
     care: 'Coupe des ongles',
     usedProducts: 'Bétadine',
@@ -236,7 +238,9 @@ describe('toNewCareForm', () => {
       rightNailConditionTypes: ['Ongles incarnés'],
       circulationTypes: ['Pieds froids', 'Œdèmes'],
       skinTypes: ['Sèche', 'Fine'],
-      footTypes: ['Plat', 'Grec']
+      footTypes: ['Plat', 'Grec'],
+      recentDiseases: 'Grippe en octobre',
+      recentOperations: 'Genou droit'
     })
   })
 
