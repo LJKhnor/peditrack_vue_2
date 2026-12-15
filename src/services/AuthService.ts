@@ -17,21 +17,13 @@ class AuthService {
     }
     return apiClient
       .post(urlLogin, { username: user.username, password: user.password })
-      .then(async (response: any) => {
+      .then((response: any) => {
         if (response.data.token) {
           const userId = response.data.id
           StorageService.setItem('token', response.data.token)
 
-          const userObj: any = { id: userId, username: user.username }
-          try {
-            const info = await apiClient.get(`/users/${userId}/info`)
-            if (info.data.pointX != null && info.data.pointY != null) {
-              userObj.pointX = info.data.pointX
-              userObj.pointY = info.data.pointY
-            }
-          } catch (_) {}
-
-          StorageService.setItem('user', userObj)
+          // la position du domicile n'est plus gardée ici : la carte la lit sur le compte (B-011)
+          StorageService.setItem('user', { id: userId, username: user.username })
         }
         return response.data
       })

@@ -3,8 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 vi.mock('../../axios', () => ({
   default: {
     post: vi.fn(),
-    get: vi.fn(),
-  },
+    get: vi.fn()
+  }
 }))
 
 import apiClient from '../../axios'
@@ -88,28 +88,15 @@ describe('AuthService', () => {
   })
 
   describe('login', () => {
-    it('stores the token and user with coordinates on success', async () => {
+    // la position du domicile n'est plus lue à la connexion : la carte la lit sur le compte (B-011)
+    it('stores the token and the user, without calling /info', async () => {
       mockPost.mockResolvedValue({ data: { token: 'jwt-token', id: 1 } })
-      mockGet.mockResolvedValue({ data: { pointX: 10.5, pointY: 20.3 } })
 
       await AuthService.login({ username: 'alice', password: 'pass' })
 
       expect(AuthService.getCurrentToken()).toBe('jwt-token')
-      expect(AuthService.getCurrentUser()).toEqual({
-        id: 1,
-        username: 'alice',
-        pointX: 10.5,
-        pointY: 20.3,
-      })
-    })
-
-    it('stores the user without coordinates when the /info endpoint fails', async () => {
-      mockPost.mockResolvedValue({ data: { token: 'jwt-token', id: 2 } })
-      mockGet.mockRejectedValue(new Error('Network error'))
-
-      await AuthService.login({ username: 'bob', password: 'pass' })
-
-      expect(AuthService.getCurrentUser()).toEqual({ id: 2, username: 'bob' })
+      expect(AuthService.getCurrentUser()).toEqual({ id: 1, username: 'alice' })
+      expect(mockGet).not.toHaveBeenCalled()
     })
 
     it('stores nothing when the response contains no token', async () => {

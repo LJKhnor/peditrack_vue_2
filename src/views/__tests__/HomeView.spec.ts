@@ -21,6 +21,8 @@ const account = (overrides: Partial<Account>): Account => ({
   paidUntil: null,
   accessEndsOn: null,
   subscriptionStatus: 'UNLIMITED',
+  pointX: null,
+  pointY: null,
   ...overrides
 })
 

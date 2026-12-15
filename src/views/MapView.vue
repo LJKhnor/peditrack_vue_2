@@ -2,6 +2,10 @@
   <div class="map">
     <h1>Carte</h1>
     <div id="mapContainer"></div>
+    <p v-if="homeNotLocated" class="map-home-notice" role="status">
+      Votre adresse n'est pas encore localisée : la carte est centrée sur Namur.
+      <RouterLink to="/update">Vérifier mon adresse dans Préférences</RouterLink>
+    </p>
     <details v-if="unlocatedPatients.length" class="map-unlocated">
       <summary>
         {{ unlocatedPatients.length }} patient{{ unlocatedPatients.length > 1 ? 's' : '' }} sans
@@ -23,7 +27,9 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import apiClient from '../axios'
 import AuthService from '../services/AuthService'
+import { getAccount } from '../services/AccountService'
 import { getPatients } from '../services/PatientService'
+import { homePosition, NAMUR_CENTRE } from '../utils/homePosition'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -89,11 +95,10 @@ export default {
     let zoom = 13
     let iconWidth = 25
     let iconHeight = 40
-    const currentUser = AuthService.getCurrentUser()
-    const pedicureStartPoint =
-      currentUser?.pointX != null && currentUser?.pointY != null
-        ? [currentUser.pointX, currentUser.pointY]
-        : [50.4526514, 4.8884249]
+    // Domicile du praticien (centre des zones de chalandise), lu sur son compte à chaque ouverture
+    // de la carte : un changement d'adresse est repris sans reconnexion
+    let pedicureStartPoint = NAMUR_CENTRE
+    const homeNotLocated = ref(false)
     let markers = []
     let points = []
     let patientPositions = []
@@ -106,7 +111,19 @@ export default {
     function iconSize() {
       return [this.iconWidth, this.iconHeight]
     }
-    onMounted(() => {
+    // Position du domicile ; sans position, centre de Namur et message (rien si le compte ne répond pas)
+    async function loadHomePosition() {
+      try {
+        const home = homePosition(await getAccount(AuthService.getCurrentUserId()))
+        pedicureStartPoint = home ?? NAMUR_CENTRE
+        homeNotLocated.value = home === null
+      } catch (error) {
+        console.error('Erreur lors de la récupération du compte :', error)
+      }
+    }
+
+    onMounted(async () => {
+      await loadHomePosition()
       initLayers()
       getAllPatientPositions().then(() => {
         addAllPatientsPositionsToMap()
@@ -240,7 +257,7 @@ export default {
       layerControl.addOverlay(markersLayer, 'patients')
     }
 
-    return { iconUrl, iconSize, zoom, iconWidth, iconHeight, unlocatedPatients }
+    return { iconUrl, iconSize, zoom, iconWidth, iconHeight, unlocatedPatients, homeNotLocated }
   }
 }
 </script>
@@ -251,6 +268,11 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.map-home-notice {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 h1 {

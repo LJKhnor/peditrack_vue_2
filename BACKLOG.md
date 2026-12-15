@@ -52,6 +52,8 @@ _Aucune entrée._
 - Type : amélioration · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 1 (dont 1
   via l'app)
 - Demandé par : V.L. (2026-12-14, app)
+- Ordre : à livrer avec B-011 dans la release 1.4.0, décision de l'éditeur (2026-12-14), hors
+  règle de tri.
 - Besoin : dans les informations médicales, écrire les maladies et les opérations du patient en
   texte libre, comme les allergies et les médicaments, au lieu d'un simple oui / non.
 - Retour du client : « Transformer opération et maladie en case à remplir (comme pour allergie et
@@ -219,42 +221,6 @@ _Aucune entrée._
   document ; le supprimer libère la place ; un autre compte ne voit pas les documents ; sur le
   disque, les fichiers sont illisibles sans la clé.
 
-### B-011 · Carte : repère du domicile de la praticienne à son adresse
-- Type : bug · Priorité : P2 · Taille : M · Zone : front + back · Personnes : 0 (idée de
-  l'éditeur)
-- Demandé par : éditeur (2026-12-07, réflexion)
-- Besoin : le repère « domicile » et les cercles de la zone de chalandise (5 / 10 / 15 km) sont à
-  l'adresse encodée par la praticienne dans Préférences ; au centre de Namur si elle n'a pas
-  d'adresse ou si l'adresse est introuvable ; un changement d'adresse est repris rapidement. Le
-  cadrage de la carte sur tous les points est déjà fait par Leaflet (`fitBounds`), hors sujet.
-- Analyse (état vérifié le 2026-12-07) :
-  - le back géocode bien l'adresse des utilisateurs (`NominatimScheduler`, toutes les 4 h, pour
-    ceux sans coordonnées) dans `user.pointX` / `pointY` ;
-  - le front ne reçoit jamais ce point : `AuthService.ts` lit `pointX` / `pointY` dans
-    `GET /users/{id}/info` à la connexion, mais `UserDto` ne les contient pas (la réponse de
-    connexion `JwtResponse.location` les contient, ignorée) ; `MapView.vue` prend donc toujours le
-    point par défaut `[50.4526514, 4.8884249]`, dans Namur mais pas au centre ;
-  - un changement d'adresse n'est jamais repris : `UserService.updateUser` garde les anciennes
-    coordonnées et le scheduler ne traite que les utilisateurs sans coordonnées (le patient, lui,
-    a `Patient.resetGeolocation`) ;
-  - le point est gardé en localStorage : même corrigé, il ne changerait qu'à la reconnexion ;
-  - choix validé le 2026-12-07 : géocodage tout de suite, en arrière-plan ;
-  - back : `UserDto` expose la position (`pointX` / `pointY`, `null` si pas géocodé) ;
-    `updateUser` efface les coordonnées quand la rue, le code postal ou la localité changent ;
-    géocodage asynchrone de cet utilisateur juste après l'enregistrement (`@Async`, déjà utilisé
-    par `LoginAuditService`), une seule requête Nominatim, sans adresse dans les logs ; le
-    scheduler de 4 h reste le filet de sécurité ;
-  - front : `MapView` lit la position par `getAccount` (`AccountService.ts`) au chargement de la
-    carte, plus par le localStorage ; lecture de `pointX` retirée de `AuthService.ts` ; point par
-    défaut = centre de Namur (constante nommée, coordonnées à vérifier) ; sans position, message
-    sous la carte « Votre adresse n'est pas encore localisée » avec un lien vers Préférences
-    (`/update`) ; après enregistrement de l'adresse dans `EditUserAccountView`, « Votre position
-    sur la carte sera mise à jour dans quelques instants ».
-- Critères d'acceptation : encoder son adresse dans Préférences, le repère domicile et les cercles
-  s'y placent après quelques instants, sans reconnexion ; changer d'adresse, le repère suit ; un
-  compte sans adresse (ou avec une adresse introuvable) a son repère au centre de Namur et voit le
-  message ; en base, les coordonnées sont effacées puis remplies à chaque changement d'adresse.
-
 ## À trier
 
 Retours notés, pas encore qualifiés.
@@ -316,6 +282,8 @@ Format : `B-000 · titre : version, date, client prévenu oui/non`.
   la release (front et back), terminé le 2026-12-14, client prévenu non
 - B-005 · Provenance du patient (réseau, site, médecin…) et statistiques : version à renseigner à
   la release (front et back), terminé le 2026-12-14, client prévenu non
+- B-011 · Carte : repère du domicile de la praticienne à son adresse : version à renseigner à la
+  release (front et back), terminé le 2026-12-15, client prévenu non (idée de l'éditeur)
 
 ## Écarté
 

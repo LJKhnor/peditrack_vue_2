@@ -54,6 +54,7 @@ export default {
       // RDV-DESACTIVE : 'Gestion des rendez-vous',
       'Dossiers de santé et suivi des soins',
       'Carte géographique',
+      "Statistiques d'activité",
       'Support & mises à jour inclus'
     ]
     return { features }
@@ -203,7 +204,9 @@ h1 {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .btn-secondary:hover {

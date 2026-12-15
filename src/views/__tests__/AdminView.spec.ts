@@ -42,6 +42,8 @@ const account = (overrides: Partial<AdminUser>): AdminUser => ({
   paidUntil: null,
   accessEndsOn: null,
   subscriptionStatus: 'UNLIMITED',
+  pointX: null,
+  pointY: null,
   ...overrides
 })
 

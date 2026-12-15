@@ -21,7 +21,9 @@ const ACCOUNT: AdminUser = {
   role: 'USER',
   paidUntil: null,
   accessEndsOn: null,
-  subscriptionStatus: 'UNLIMITED'
+  subscriptionStatus: 'UNLIMITED',
+  pointX: null,
+  pointY: null
 }
 
 const EXPORT: AccountExport = {

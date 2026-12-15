@@ -16,7 +16,9 @@ const CREATED: AdminUser = {
   role: 'USER',
   paidUntil: '2027-01-04',
   accessEndsOn: '2027-01-11',
-  subscriptionStatus: 'ACTIVE'
+  subscriptionStatus: 'ACTIVE',
+  pointX: null,
+  pointY: null
 }
 
 async function mountModal() {

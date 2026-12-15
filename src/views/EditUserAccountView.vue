@@ -55,11 +55,7 @@
       </p>
       <div class="display-preference">
         <span class="display-preference-label" aria-hidden="true">Affichage</span>
-        <SegmentedControl
-          v-model="theme"
-          :options="themeOptions"
-          label="Mode d'affichage"
-        />
+        <SegmentedControl v-model="theme" :options="themeOptions" label="Mode d'affichage" />
         <p class="display-preference-hint">
           Appliqué tout de suite, sur cet appareil. « Automatique » suit le réglage de l'appareil.
         </p>
@@ -69,7 +65,6 @@
 </template>
 <script lang="ts">
 import AuthService from '@/services/AuthService'
-import StorageService from '@/services/StorageService'
 import apiClient from '../axios'
 import { errorStatus } from '@/services/apiError'
 import { ref } from 'vue'
@@ -77,6 +72,7 @@ import { onMounted } from 'vue'
 import { watch } from 'vue'
 import SegmentedControl from '@/components/stats/SegmentedControl.vue'
 import { getThemePreference, setThemePreference, type ThemePreference } from '@/utils/theme'
+import { addressKey } from '@/utils/homePosition'
 export default {
   name: 'UpdateUserVue',
   components: { SegmentedControl },
@@ -99,6 +95,8 @@ export default {
     onMounted(() => {
       fetchUserInfos().then(() => {})
     })
+    // Adresse enregistrée, pour savoir si la position sur la carte va changer
+    let savedAddress = ''
     const feedback = ref('')
     const isError = ref(false)
     const urlGetUserInfo = '/users/' + AuthService.getCurrentUserId() + '/info'
@@ -114,6 +112,7 @@ export default {
             form.value.street = response.data.street
             form.value.postalCode = response.data.postalCode
             form.value.city = response.data.city
+            savedAddress = addressKey(form.value)
           }
         )
     }
@@ -134,8 +133,13 @@ export default {
         return
       }
       isError.value = false
-      feedback.value = 'Vos préférences ont été enregistrées.'
-      await refreshUserPosition()
+      // le back géocode la nouvelle adresse juste après l'enregistrement, en arrière-plan (B-011)
+      const newAddress = addressKey(form.value)
+      feedback.value =
+        newAddress !== savedAddress && newAddress !== ''
+          ? 'Vos préférences ont été enregistrées. Votre position sur la carte sera mise à jour dans quelques instants.'
+          : 'Vos préférences ont été enregistrées.'
+      savedAddress = newAddress
     }
 
     function updateErrorMessage(error: unknown) {
@@ -146,19 +150,6 @@ export default {
       return "L'enregistrement a échoué. Veuillez réessayer."
     }
 
-    async function refreshUserPosition() {
-      try {
-        const info = await apiClient.get(urlGetUserInfo)
-        if (info.data.pointX != null && info.data.pointY != null) {
-          const currentUser = AuthService.getCurrentUser()
-          StorageService.setItem('user', {
-            ...currentUser,
-            pointX: info.data.pointX,
-            pointY: info.data.pointY
-          })
-        }
-      } catch (_) {}
-    }
     return { form, updateUser, feedback, isError, theme, themeOptions }
   }
 }

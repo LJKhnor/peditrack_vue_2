@@ -20,6 +20,10 @@ export interface Account {
   // dernier jour où la connexion est acceptée (paidUntil + délai de grâce), null = sans limite
   accessEndsOn: string | null
   subscriptionStatus: SubscriptionStatus
+  // position du domicile (latitude, longitude), null tant que l'adresse n'est pas géocodée : le back
+  // la géocode juste après un changement d'adresse (B-011)
+  pointX: number | null
+  pointY: number | null
 }
 
 // GET /users/{id}/info : son propre compte (ou n'importe lequel pour un ADMIN)
