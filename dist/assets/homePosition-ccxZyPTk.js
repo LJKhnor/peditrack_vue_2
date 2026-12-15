@@ -1,0 +1,1 @@
+const s=[50.4669,4.8675];function r(i){return(i==null?void 0:i.pointX)==null||(i==null?void 0:i.pointY)==null?null:[i.pointX,i.pointY]}function f(i){const l=(n,...o)=>o.map(e=>(e==null?void 0:e.trim())??"").filter(Boolean).join(n);return l(", ",i.street,l(" ",i.postalCode,i.city))}export{s as N,f as a,r as h};
